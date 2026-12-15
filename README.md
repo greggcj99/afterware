@@ -1,0 +1,49 @@
+# Afterware (web prototype)
+
+*the end of software.* Make small apps for your own phone by describing them to Claude or by writing the code yourself. Then put each one on your Home Screen with its own icon.
+
+This is a static site. It has no build step and no server code.
+
+## Run it locally
+
+```sh
+npx http-server -c-1 .     # or any static server
+```
+
+Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on a phone, so host it somewhere such as GitHub Pages before you try it on an iPhone.
+
+## What's in it
+
+| File | Job |
+|---|---|
+| `index.html`, `js/app.js`, `styles.css` | The builder. It has your apps, starters, a code editor, a live preview, versions, and menus for sharing, files and installing. |
+| `js/ai.js` | Prompt-to-app. It calls the Claude API from the browser using your own key (Settings). The key is kept only in this browser's localStorage. Default model is `claude-opus-5-5` at medium effort. It uses server-side refusal fallbacks. |
+| `js/runtime.js` | Runs apps in a sandboxed iframe, with a localStorage shim saved to IndexedDB, a widget API, share-link packing and app files. |
+| `run.html`, `js/run.js` | The runner and launcher. `run.html#a=<packed app>` *is* the app: you add that page to your Home Screen. Without a hash it is a launcher that imports an app file from the Files app. |
+| `sw.js` | Offline cache for the builder and the runner. |
+| `vendor/anthropic.js` | `@anthropic-ai/sdk` 1.21.0, bundled with esbuild for the browser. It loads only when you generate. |
+| `js/starters.js` | Three hand-written starter apps (Water, Tip Split, Today). |
+
+## How the pieces fit
+
+- **One app = one HTML file.** The first line holds its metadata: `<!-- afterware {"name","emoji","color"} -->`. Claude and the code editor both produce this same file.
+- **Isolation.** Every app runs in `<iframe sandbox>` without `allow-same-origin`. It can't read the builder's storage or your API key. Its `localStorage` is a shim, persisted per app in IndexedDB (`data:<appId>`).
+- **Share links need no server.** The app is deflated and base64url-encoded into the URL hash (about 2 KB for a starter). `run.html#a=…` runs it. `index.html#remix=…` gives the recipient their own editable copy. Saved data is never included.
+- **Widgets (launch path B).** Apps call `afterware.widget.set({template:"stat"|"list"|"counter", …})`. For now the builder's home screen renders these with the same fixed templates the future SwiftUI widget app would use.
+- **Files.** "Save as a file" exports a normal runnable `.afterware.html`, with a `<meta name="afterware">` tag. "Import from Files" in the builder or the runner reads it back.
+
+## Guesses that need a real iPhone
+
+1. Add to Home Screen from `run.html#a=…` keeps the hash, so each icon opens its own app. The page also sets a `data:` manifest with `start_url` set to the full URL, plus a canvas-drawn `apple-touch-icon` `data:` URL.
+2. iOS uses the per-app name and icon above, not the defaults.
+3. An installed web app has its own storage, separate from Safari's. Data you enter in Safari's preview does not carry over to the Home Screen copy. The app itself does carry over, because it is in the URL. The first launch needs a network connection to fetch `run.html`. After that it works offline.
+4. The `localStorage` override inside a sandboxed iframe works in WebKit. It is tested in Chromium only.
+5. Calling the Claude API directly from Safari with the browser-access header works.
+
+## Not built yet
+
+- Public share gallery (needs a small server with moderation and reporting)
+- Hosting each app on its own subdomain
+- The native widget app
+- A real code editor (CodeMirror)
+- Multi-file apps

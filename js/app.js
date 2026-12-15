@@ -1,0 +1,591 @@
+// Afterware builder.
+import { kv, listByPrefix, uid } from './store.js';
+import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile } from './runtime.js';
+import { generate, settings, MODELS, friendlyError } from './ai.js';
+import { STARTERS, BLANK } from './starters.js';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const COLORS = ['#ff5b2e', '#2f7cf6', '#1f9d6b', '#6b5cff', '#e5484d', '#f5a524', '#0ea5a4', '#d946ef', '#3f3f46'];
+const MAX_VERSIONS = 30;
+
+let current = null; // the app open in the editor
+let host = null;
+let job = null; // running AI request { abort, appId }
+let saveTimer = null;
+let pendingPrompt = null;
+let runTimer = null;
+const making = new Set(); // app ids being generated from the home screen
+
+/* ---------- data ---------- */
+
+async function allApps() {
+  return (await listByPrefix('app:')).filter(Boolean).sort((a, b) => b.updatedAt - a.updatedAt);
+}
+const getApp = (id) => kv.get('app:' + id);
+async function putApp(app) {
+  app.updatedAt = Date.now();
+  await kv.set('app:' + app.id, app);
+  return app;
+}
+async function createApp({ name, emoji, color, code, prompts = [], remixedFrom = null }) {
+  const meta = parseMeta(code || '');
+  const app = {
+    id: uid(),
+    name: name || meta.name || 'New App',
+    emoji: emoji || meta.emoji || '✦',
+    color: color || meta.color || COLORS[Math.floor(Math.random() * COLORS.length)],
+    code: code || '',
+    prompts,
+    remixedFrom,
+    versions: code ? [{ at: Date.now(), code, note: remixedFrom ? 'Remixed from ' + remixedFrom : 'Created' }] : [],
+    createdAt: Date.now(),
+  };
+  return putApp(app);
+}
+function addVersion(app, note) {
+  const last = app.versions.at(-1);
+  if (last && last.code === app.code) return;
+  app.versions.push({ at: Date.now(), code: app.code, note });
+  if (app.versions.length > MAX_VERSIONS) app.versions.splice(0, app.versions.length - MAX_VERSIONS);
+}
+
+/* ---------- ui helpers ---------- */
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function iconHTML(app, cls = '') {
+  return `<span class="appicon ${cls}" style="background-color:${esc(app.color)}">${esc(app.emoji)}</span>`;
+}
+const sheet = $('#sheet');
+function openSheet(title, html) {
+  $('#sheetTitle').textContent = title;
+  $('#sheetBody').innerHTML = html;
+  if (!sheet.open) sheet.showModal();
+  return $('#sheetBody');
+}
+const closeSheet = () => sheet.open && sheet.close();
+$('#sheetClose').onclick = closeSheet;
+sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+
+async function share(url, title) {
+  if (navigator.share) {
+    try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  await navigator.clipboard.writeText(url);
+  toast('Link copied');
+}
+
+/* ---------- routing ---------- */
+
+async function route() {
+  const h = location.hash;
+  if (h.startsWith('#remix=')) {
+    try {
+      const src = await unpack(h.slice(7));
+      const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, remixedFrom: src.name });
+      history.replaceState(null, '', '#/app/' + app.id);
+      toast('Your own copy of ' + src.name);
+    } catch {
+      history.replaceState(null, '', '#/');
+      toast('That remix link is broken');
+    }
+    return route();
+  }
+  const m = h.match(/^#\/app\/([a-z0-9]+)/i);
+  if (m) return openEditor(m[1]);
+  return showHome();
+}
+addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+
+async function showHome() {
+  await leaveEditor();
+  $('#editor').hidden = true;
+  $('#home').hidden = false;
+  document.title = 'Afterware';
+  const apps = await allApps();
+  $('#noApps').hidden = apps.length > 0;
+  $('#apps').innerHTML = apps
+    .map((a) => `<button class="tile ${making.has(a.id) ? 'making' : ''}" data-id="${a.id}">${iconHTML(a)}<span>${esc(a.name)}</span></button>`)
+    .join('');
+  $('#apps').onclick = (e) => {
+    const t = e.target.closest('.tile');
+    if (t) location.hash = '#/app/' + t.dataset.id;
+  };
+  renderWidgets(apps);
+}
+
+async function renderWidgets(apps) {
+  const items = [];
+  for (const a of apps) {
+    const w = await kv.get('widget:' + a.id);
+    if (w) items.push([a, w]);
+  }
+  $('#widgetsWrap').hidden = !items.length;
+  $('#widgets').innerHTML = items.map(([a, w]) => widgetHTML(a, w)).join('');
+  $('#widgets').onclick = (e) => {
+    const t = e.target.closest('.widget');
+    if (t) location.hash = '#/app/' + t.dataset.id;
+  };
+}
+
+// Mirrors the fixed SwiftUI templates the native widget app would draw.
+function widgetHTML(app, w) {
+  const head = `<div class="w-head">${iconHTML(app)}${esc(w.title || app.name)}</div>`;
+  let body = '';
+  if (w.template === 'list' && Array.isArray(w.items)) {
+    body = w.items.length ? `<ul>${w.items.slice(0, 4).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '<div class="w-val" style="font-size:18px">All done</div>';
+  } else {
+    body = `<div class="w-val">${esc(w.value ?? '')}</div>`;
+    if (typeof w.progress === 'number') body += `<div class="w-bar"><i style="width:${Math.round(Math.max(0, Math.min(1, w.progress)) * 100)}%"></i></div>`;
+  }
+  return `<button class="widget" data-id="${app.id}" style="--wc:${esc(app.color)}">${head}${body}</button>`;
+}
+
+function renderStarters() {
+  $('#starters').innerHTML = STARTERS.map(
+    (s) => `<button class="starter" data-key="${s.key}">${iconHTML(s)}<div><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></div></button>`,
+  ).join('');
+  $('#starters').onclick = async (e) => {
+    const b = e.target.closest('.starter');
+    if (!b) return;
+    const s = STARTERS.find((x) => x.key === b.dataset.key);
+    const app = await createApp({ name: s.name, emoji: s.emoji, color: s.color, code: s.code });
+    location.hash = '#/app/' + app.id;
+  };
+}
+
+$('#makeForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const prompt = $('#makeInput').value.trim();
+  if (!prompt) return $('#makeInput').focus();
+  if (!settings.key) return openSettings('Add your Claude API key to make apps from a description. Or tap “Write code instead”.');
+  const app = await createApp({ name: 'Making…', emoji: '✦', code: '', prompts: [prompt] });
+  $('#makeInput').value = '';
+  pendingPrompt = { id: app.id, prompt }; // openEditor picks this up
+  location.hash = '#/app/' + app.id;
+};
+$('#makeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#makeForm').requestSubmit(); }
+});
+
+$('#blankBtn').onclick = async () => {
+  const app = await createApp({ code: BLANK });
+  location.hash = '#/app/' + app.id;
+  setTimeout(() => setTab('code'), 50);
+};
+
+$('#importFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const src = await fromFile(f);
+    const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code });
+    toast('Imported ' + app.name);
+    location.hash = '#/app/' + app.id;
+  } catch (err) {
+    toast('Could not read that file');
+  }
+};
+
+/* ---------- settings ---------- */
+
+function openSettings(why) {
+  const body = openSheet('Settings', `
+    ${why ? `<p>${esc(why)}</p>` : ''}
+    <label for="sKey">Claude API key</label>
+    <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off" value="${esc(settings.key)}">
+    <p class="note">Your key is saved only in this browser and sent only to Anthropic’s API. Get one at platform.claude.com → API keys. Making an app usually costs a few cents.</p>
+    <label for="sModel">Model</label>
+    <select id="sModel">${MODELS.map((m) => `<option value="${m.id}" ${m.id === settings.model ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
+    <label for="sEffort">Effort</label>
+    <select id="sEffort">${['low', 'medium', 'high'].map((x) => `<option ${x === settings.effort ? 'selected' : ''}>${x}</option>`).join('')}</select>
+    <div class="row" style="margin-top:18px"><button class="ghost" id="sClear">Remove key</button><button class="primary" id="sSave">Save</button></div>
+  `);
+  body.querySelector('#sSave').onclick = () => {
+    settings.key = body.querySelector('#sKey').value;
+    settings.model = body.querySelector('#sModel').value;
+    settings.effort = body.querySelector('#sEffort').value;
+    closeSheet();
+    toast('Saved');
+  };
+  body.querySelector('#sClear').onclick = () => { settings.key = ''; closeSheet(); toast('Key removed'); };
+}
+$('#settingsBtn').onclick = () => openSettings();
+
+/* ---------- editor ---------- */
+
+const codeEl = $('#code');
+const frame = $('#frame');
+const consoleEl = $('#console');
+let errors = 0;
+
+function setTab(tab) {
+  $('#panes').dataset.tab = tab;
+  for (const b of $('#tabs').children) b.classList.toggle('on', b.dataset.tab === tab);
+}
+$('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
+
+function log(level, msg) {
+  const line = document.createElement('div');
+  line.className = level;
+  line.textContent = msg;
+  consoleEl.append(line);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+  if (level === 'error') {
+    errors++;
+    $('#errCount').textContent = errors;
+    $('#errCount').hidden = false;
+  }
+}
+function clearConsole() {
+  consoleEl.textContent = '';
+  errors = 0;
+  $('#errCount').hidden = true;
+}
+$('#consoleBtn').onclick = () => { consoleEl.hidden = !consoleEl.hidden; };
+$('#reloadBtn').onclick = () => runPreview();
+
+async function runPreview() {
+  if (!current || !host) return;
+  clearConsole();
+  if (!current.code.trim()) {
+    frame.removeAttribute('sandbox');
+    frame.srcdoc = '<body style="font:15px system-ui;color:#999;display:grid;place-items:center;height:90vh;margin:0">Writing your app…</body>';
+    return;
+  }
+  await host.run(frame, current.code);
+}
+
+function renderIdent() {
+  $('#edIcon').style.backgroundColor = current.color;
+  $('#edIcon').textContent = current.emoji;
+  $('#edName').textContent = current.name;
+  document.title = current.name + ' · Afterware';
+}
+
+async function openEditor(id) {
+  const app = await getApp(id);
+  if (!app) { location.hash = '#/'; return; }
+  if (current?.id !== id) await leaveEditor();
+  current = app;
+  $('#home').hidden = true;
+  $('#editor').hidden = false;
+  renderIdent();
+  codeEl.value = app.code;
+  host?.dispose();
+  host = new AppHost(app.id, {
+    onLog: log,
+    onWidget: () => {},
+  });
+  setTab('preview');
+  await runPreview();
+  setStatus(null);
+  if (job && job.appId === id) setStatus('Writing…');
+  if (pendingPrompt?.id === id) {
+    const p = pendingPrompt.prompt;
+    pendingPrompt = null;
+    runAI(p, true);
+  }
+}
+
+async function leaveEditor() {
+  if (!current) return;
+  clearTimeout(saveTimer);
+  const app = await getApp(current.id);
+  if (app && !job) {
+    app.code = current.code;
+    addVersion(app, 'Edited by hand');
+    await putApp(app);
+  }
+  host?.dispose();
+  host = null;
+  current = null;
+  frame.srcdoc = '';
+}
+
+codeEl.addEventListener('input', () => {
+  if (!current || job?.appId === current.id) return;
+  current.code = codeEl.value;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const app = await getApp(current.id);
+    app.code = current.code;
+    const meta = parseMeta(app.code);
+    Object.assign(app, meta);
+    Object.assign(current, meta);
+    renderIdent();
+    await putApp(app);
+  }, 400);
+  clearTimeout(runTimer);
+  runTimer = setTimeout(runPreview, 700);
+});
+codeEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    document.execCommand('insertText', false, '  ');
+  }
+});
+
+$('#backBtn').onclick = () => { location.hash = '#/'; };
+
+/* ---------- AI ---------- */
+
+function setStatus(text, isErr = false) {
+  $('#status').hidden = !text;
+  $('#status').classList.toggle('err', isErr);
+  $('#statusText').textContent = text || '';
+  $('#stopBtn').hidden = isErr || !job;
+  $('#askBtn').disabled = !!job;
+}
+$('#stopBtn').onclick = () => job?.abort();
+
+async function runAI(prompt, fresh = false) {
+  if (!current) return;
+  if (!settings.key) return openSettings('Add your Claude API key to make and change apps by describing them.');
+  if (job) return toast('Already working on it');
+  const appId = current.id;
+  const app = await getApp(appId);
+  const before = app.code;
+  const ctrl = new AbortController();
+  job = { appId, abort: () => ctrl.abort() };
+  making.add(appId);
+  setStatus(fresh ? 'Making your app…' : 'Changing your app…');
+  if (fresh) setTab('code');
+  let chars = 0;
+  try {
+    const res = await generate({
+      prompt,
+      code: fresh ? '' : before,
+      history: fresh ? [] : (app.prompts || []).slice(-6),
+      signal: ctrl.signal,
+      onText: (html) => {
+        chars = html.length;
+        if (current?.id === appId) {
+          if (fresh || $('#panes').dataset.tab === 'code') {
+            codeEl.value = html;
+            codeEl.scrollTop = codeEl.scrollHeight;
+          }
+          $('#statusText').textContent = `Writing… ${(chars / 1000).toFixed(1)}k characters`;
+        }
+      },
+    });
+    const latest = await getApp(appId);
+    if (!latest) return;
+    if (!fresh && before) addVersion(latest, 'Before: ' + prompt);
+    latest.code = res.html;
+    Object.assign(latest, parseMeta(res.html));
+    latest.prompts = fresh && latest.prompts?.length ? latest.prompts : [...(latest.prompts || []), prompt];
+    addVersion(latest, (fresh ? 'Made: ' : 'Changed: ') + prompt);
+    await putApp(latest);
+    if (current?.id === appId) {
+      current = latest;
+      codeEl.value = latest.code;
+      renderIdent();
+      setTab('preview');
+      await runPreview();
+    }
+    job = null;
+    setStatus(res.truncated ? 'The app got cut off before the end. Try asking for something smaller.' : null, res.truncated);
+    if (!res.truncated) toast(fresh ? latest.name + ' is ready' : 'Done');
+  } catch (e) {
+    job = null;
+    const msg = friendlyError(e);
+    if (current?.id === appId) {
+      codeEl.value = before;
+      setStatus(msg, true);
+      if (fresh && !before) setTab('preview');
+    }
+    if (fresh && !before) {
+      const a = await getApp(appId);
+      if (a && !a.code) { a.name = 'Untitled'; await putApp(a); if (current?.id === appId) { current.name = 'Untitled'; renderIdent(); } }
+    }
+  } finally {
+    job = null;
+    making.delete(appId);
+    $('#askBtn').disabled = false;
+    $('#stopBtn').hidden = true;
+  }
+}
+
+$('#askForm').onsubmit = (e) => {
+  e.preventDefault();
+  const p = $('#askInput').value.trim();
+  if (!p) return;
+  $('#askInput').value = '';
+  autoGrow();
+  runAI(p, !current?.code?.trim());
+};
+const autoGrow = () => {
+  const t = $('#askInput');
+  t.style.height = 'auto';
+  t.style.height = Math.min(140, t.scrollHeight) + 'px';
+};
+$('#askInput').addEventListener('input', autoGrow);
+$('#askInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('#askForm').requestSubmit(); }
+});
+
+/* ---------- app menus ---------- */
+
+$('#identBtn').onclick = () => {
+  if (!current) return;
+  const body = openSheet('Name and icon', `
+    <label for="iName">Name</label><input type="text" id="iName" maxlength="40" value="${esc(current.name)}">
+    <label for="iEmoji">Icon (one emoji)</label><input type="text" id="iEmoji" value="${esc(current.emoji)}">
+    <label>Colour</label><div class="swatches">${COLORS.map((c) => `<button style="background:${c}" data-c="${c}" class="${c === current.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>
+    <div class="row" style="margin-top:20px"><button class="primary" id="iSave">Save</button></div>`);
+  let color = current.color;
+  body.querySelector('.swatches').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    color = b.dataset.c;
+    body.querySelectorAll('.swatches button').forEach((x) => x.classList.toggle('on', x === b));
+  };
+  body.querySelector('#iSave').onclick = async () => {
+    const app = await getApp(current.id);
+    app.name = body.querySelector('#iName').value.trim() || app.name;
+    app.emoji = [...body.querySelector('#iEmoji').value.trim()].slice(0, 2).join('') || app.emoji;
+    app.color = color;
+    // keep the metadata comment in the code in step, so exports and AI edits keep it
+    const metaLine = `<!-- afterware ${JSON.stringify({ name: app.name, emoji: app.emoji, color: app.color })} -->`;
+    app.code = /<!--\s*afterware\s*\{[\s\S]*?\}\s*-->/i.test(app.code)
+      ? app.code.replace(/<!--\s*afterware\s*\{[\s\S]*?\}\s*-->/i, metaLine)
+      : metaLine + '\n' + app.code;
+    await putApp(app);
+    current = app;
+    codeEl.value = app.code;
+    renderIdent();
+    closeSheet();
+  };
+};
+
+$('#installBtn').onclick = () => openInstall();
+
+async function openInstall() {
+  if (!current?.code) return toast('Make the app first');
+  const url = await runLink(current);
+  const body = openSheet('Put it on your Home Screen', `
+    <p>${esc(current.name)} gets its own icon and opens full screen, even offline.</p>
+    <ol class="steps">
+      <li>Tap “Open app page” below. It opens in Safari.</li>
+      <li>Tap the Share button, then “Add to Home Screen”.</li>
+      <li>Keep “Open as Web App” on, then tap Add.</li>
+    </ol>
+    <div class="row"><button class="primary" id="openRun">Open app page</button></div>
+    <p class="note" style="margin-top:16px">The whole app travels inside the link, so it needs no server. Data you enter in the Home Screen app stays in that app.</p>`);
+  body.querySelector('#openRun').onclick = () => { window.open(url, '_blank'); };
+}
+
+$('#moreBtn').onclick = () => {
+  if (!current) return;
+  const body = openSheet(current.name, `
+    <div class="menu">
+      <button data-a="install">Put on Home Screen</button>
+      <button data-a="share">Share a link <small>others get their own copy</small></button>
+      <button data-a="file">Save as a file <small>for the Files app</small></button>
+      <button data-a="versions">Versions <small>${current.versions?.length || 0}</small></button>
+      <button data-a="dup">Duplicate</button>
+      <button data-a="reset">Clear this app’s saved data</button>
+      <button data-a="delete" class="danger">Delete app</button>
+    </div>`);
+  body.querySelector('.menu').onclick = (e) => {
+    const a = e.target.closest('button')?.dataset.a;
+    if (a) menuAction(a);
+  };
+};
+
+async function menuAction(a) {
+  if (!current) return;
+  if (a === 'install') return openInstall();
+  if (a === 'share') {
+    if (!current.code) return toast('Make the app first');
+    const run = await runLink(current);
+    const remix = await remixLink(current);
+    const body = openSheet('Share ' + current.name, `
+      <p>Links hold the whole app. Your saved data is never included.</p>
+      <div class="menu">
+        <button data-l="run">Share the app <small>opens and runs it</small></button>
+        <button data-l="remix">Share for remixing <small>opens a copy in Afterware</small></button>
+      </div>
+      <p class="note">A public gallery where people browse and remix apps needs a small server. It is the next step after this prototype.</p>`);
+    body.querySelector('.menu').onclick = (e) => {
+      const l = e.target.closest('button')?.dataset.l;
+      if (l) share(l === 'run' ? run : remix, current.name);
+    };
+    return;
+  }
+  if (a === 'file') {
+    const file = toFile(current);
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: current.name }); return closeSheet(); } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(file);
+    const link = Object.assign(document.createElement('a'), { href: url, download: file.name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    closeSheet();
+    return toast('Saved ' + file.name);
+  }
+  if (a === 'versions') {
+    const vs = [...(current.versions || [])].reverse();
+    const body = openSheet('Versions', vs.length
+      ? `<p>Every AI change and hand edit is kept here (last ${MAX_VERSIONS}).</p><ul class="versions">${vs.map((v, i) => `
+          <li><div><span>${esc(v.note)}</span><small>${new Date(v.at).toLocaleString()}</small></div>
+          ${v.code === current.code ? '<small>current</small>' : `<button class="pill" data-i="${vs.length - 1 - i}">Restore</button>`}</li>`).join('')}</ul>`
+      : '<p>No versions yet.</p>');
+    body.onclick = async (e) => {
+      const b = e.target.closest('button[data-i]');
+      if (!b) return;
+      const app = await getApp(current.id);
+      app.code = app.versions[+b.dataset.i].code;
+      Object.assign(app, parseMeta(app.code));
+      addVersion(app, 'Restored');
+      await putApp(app);
+      current = app;
+      codeEl.value = app.code;
+      renderIdent();
+      closeSheet();
+      runPreview();
+      toast('Restored');
+    };
+    return;
+  }
+  if (a === 'dup') {
+    const app = await createApp({ name: current.name + ' copy', emoji: current.emoji, color: current.color, code: current.code });
+    closeSheet();
+    location.hash = '#/app/' + app.id;
+    return;
+  }
+  if (a === 'reset') {
+    if (!confirm('Clear everything ' + current.name + ' has saved in this browser?')) return;
+    await host.resetData();
+    closeSheet();
+    runPreview();
+    return toast('Data cleared');
+  }
+  if (a === 'delete') {
+    if (!confirm('Delete ' + current.name + '? This cannot be undone.')) return;
+    const id = current.id;
+    host?.dispose();
+    host = null;
+    current = null;
+    await Promise.all([kv.del('app:' + id), kv.del('data:' + id), kv.del('widget:' + id)]);
+    closeSheet();
+    location.hash = '#/';
+  }
+}
+
+/* ---------- boot ---------- */
+
+renderStarters();
+route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

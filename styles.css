@@ -3,7 +3,7 @@
    Glass: buttons are lenses resting on the paper, magnifying the dots under them
    (js/lens.js keeps the magnified grid lined up). */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --grid: 22px;
   --mag: 1.6;
   --paper: #f3efe5;
@@ -28,26 +28,6 @@
   --st: env(safe-area-inset-top);
   --sb: env(safe-area-inset-bottom);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1c1b18;
-    --paper-raised: #252320;
-    --ink: #ece5d6;
-    --ink-2: rgba(236, 229, 214, 0.6);
-    --ink-3: rgba(236, 229, 214, 0.3);
-    --rule: rgba(236, 229, 214, 0.12);
-    --dot: rgba(236, 229, 214, 0.13);
-    --field: rgba(236, 229, 214, 0.06);
-    --tint-ink: #f07a52;
-    --danger: #ff6b5e;
-    --glass-fill: rgba(255, 255, 255, 0.05);
-    --lens-dot: rgba(236, 229, 214, 0.22);
-    --glass-edge: rgba(255, 255, 255, 0.32);
-    --glass-shade: rgba(0, 0, 0, 0.45);
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--paper); }
 html, body { margin: 0; color: var(--ink); font: 17px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }

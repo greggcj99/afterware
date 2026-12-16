@@ -1,8 +1,7 @@
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 
 const base = `
-:root{color-scheme:light dark;--bg:#f3efe5;--fg:#23201b;--mute:rgba(35,32,27,.58);--card:#faf7f0;--rule:rgba(35,32,27,.13);--dot:rgba(35,32,27,.18);--accent:ACCENT;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1b18;--fg:#ece5d6;--mute:rgba(236,229,214,.6);--card:#26241f;--rule:rgba(236,229,214,.12);--dot:rgba(236,229,214,.12)}}
+:root{color-scheme:light;--bg:#f3efe5;--fg:#23201b;--mute:rgba(35,32,27,.58);--card:#faf7f0;--rule:rgba(35,32,27,.13);--dot:rgba(35,32,27,.18);--accent:ACCENT;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;color:var(--fg);font:17px/1.4 -apple-system,system-ui,sans-serif}
 html{background:var(--bg)}
@@ -132,7 +131,7 @@ const blank = `<!-- afterware {"name":"New App","icon":"sparkles","color":"#3f3f
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>New App</title>
 <style>
-:root{color-scheme:light dark}
+:root{color-scheme:light}
 body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px system-ui,-apple-system,sans-serif;
 padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
 </style></head>

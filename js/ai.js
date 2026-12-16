@@ -33,7 +33,7 @@ Rules for every app:
   - color: one of ${ICON_COLORS.join(', ')}.
 - Everything inline: CSS in <style>, JavaScript in <script>. No external scripts, stylesheets, fonts, images or network requests, so the app works offline.
 - Mobile first: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">, large touch targets, respect env(safe-area-inset-*), no hover-only interactions, font-size of inputs at least 16px.
-- Afterware apps are an advanced scratch pad, so they look like a page of it: warm paper background (#f3efe5; #1c1b18 in dark mode) with a faint 22px dot grid, ink-coloured text (#23201b; #ece5d6 in dark mode), a serif for headings (ui-serif, "New York", Georgia), system sans for body text, hairline rules instead of heavy boxes, and the app's icon colour as the single accent. Support light and dark mode with prefers-color-scheme. No emoji.
+- Afterware apps are an advanced scratch pad, so they look like a page of it: warm paper background (#f3efe5) with a faint 22px dot grid, ink-coloured text (#23201b), a serif for headings (ui-serif, "New York", Georgia), system sans for body text, hairline rules instead of heavy boxes, and the app's icon colour as the single accent. Light mode only: set color-scheme: light and add no dark-mode styles. No emoji.
 - Save the person's data with localStorage so it survives relaunches.
 - Keep it small and focused on what was asked. No sign-in, no placeholder content, no lorem ipsum.
 

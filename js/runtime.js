@@ -52,11 +52,27 @@ addEventListener('unhandledrejection',function(e){post({t:'log',l:'error',m:'Unh
 })();<\/script>`;
 }
 
+// Afterware is light only. Apps made before that may carry dark-mode CSS, so it is
+// left out when they run (the saved code is not changed).
+export function lightOnly(code) {
+  const re = /@media[^{]*prefers-color-scheme\s*:\s*dark[^{]*\{/gi;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    let depth = 1, i = re.lastIndex;
+    while (i < code.length && depth) { if (code[i] === '{') depth++; else if (code[i] === '}') depth--; i++; }
+    out += code.slice(last, m.index);
+    last = re.lastIndex = i;
+  }
+  return (out + code.slice(last)).replace(/color-scheme\s*:\s*light\s+dark/gi, 'color-scheme: light')
+    .replace(/(<meta[^>]+name=["']color-scheme["'][^>]+content=["'])[^"']*/gi, '$1light');
+}
+
 export function buildSrcdoc(code, appId, data) {
+  code = lightOnly(code);
   const shim = shimSource(appId, data);
-  const viewport = /<meta[^>]+name=["']viewport/i.test(code)
+  const viewport = '<meta name="color-scheme" content="light">' + (/<meta[^>]+name=["']viewport/i.test(code)
     ? ''
-    : '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">';
+    : '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');
   const inject = shim + viewport;
   if (/<head[^>]*>/i.test(code)) return code.replace(/<head[^>]*>/i, (m) => m + inject);
   if (/<html[^>]*>/i.test(code)) return code.replace(/<html[^>]*>/i, (m) => m + '<head>' + inject + '</head>');

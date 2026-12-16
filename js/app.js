@@ -28,7 +28,17 @@ async function putApp(app) {
   await kv.set('app:' + app.id, app);
   return app;
 }
-async function createApp({ name, emoji, color, code, prompts = [], remixedFrom = null }) {
+// Opening the same starter, remix link or file again reuses the copy you already have,
+// as long as you haven't changed it. Otherwise every tap or reload added another copy.
+async function findUntouched(code) {
+  if (!code) return null;
+  return (await allApps()).find((a) => a.code === code && (a.versions?.length || 0) <= 1) || null;
+}
+async function createApp({ name, emoji, color, code, prompts = [], remixedFrom = null, reuse = false }) {
+  if (reuse) {
+    const existing = await findUntouched(code);
+    if (existing) return existing;
+  }
   const meta = parseMeta(code || '');
   const app = {
     id: uid(),
@@ -88,7 +98,7 @@ async function route() {
   if (h.startsWith('#remix=')) {
     try {
       const src = await unpack(h.slice(7));
-      const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, remixedFrom: src.name });
+      const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, remixedFrom: src.name, reuse: true });
       history.replaceState(null, '', '#/app/' + app.id);
       toast('Your own copy of ' + src.name);
     } catch {
@@ -157,7 +167,7 @@ function renderStarters() {
     const b = e.target.closest('.starter');
     if (!b) return;
     const s = STARTERS.find((x) => x.key === b.dataset.key);
-    const app = await createApp({ name: s.name, emoji: s.emoji, color: s.color, code: s.code });
+    const app = await createApp({ name: s.name, emoji: s.emoji, color: s.color, code: s.code, reuse: true });
     location.hash = '#/app/' + app.id;
   };
 }
@@ -177,7 +187,7 @@ $('#makeInput').addEventListener('keydown', (e) => {
 });
 
 $('#blankBtn').onclick = async () => {
-  const app = await createApp({ code: BLANK });
+  const app = await createApp({ code: BLANK, reuse: true });
   location.hash = '#/app/' + app.id;
   setTimeout(() => setTab('code'), 50);
 };
@@ -188,7 +198,7 @@ $('#importFile').onchange = async (e) => {
   if (!f) return;
   try {
     const src = await fromFile(f);
-    const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code });
+    const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, reuse: true });
     toast('Imported ' + app.name);
     location.hash = '#/app/' + app.id;
   } catch (err) {
@@ -301,7 +311,7 @@ async function leaveEditor() {
   if (!current) return;
   clearTimeout(saveTimer);
   const app = await getApp(current.id);
-  if (app && !job) {
+  if (app && !job && app.versions.at(-1)?.code !== current.code) {
     app.code = current.code;
     addVersion(app, 'Edited by hand');
     await putApp(app);
@@ -586,6 +596,13 @@ async function menuAction(a) {
 
 /* ---------- boot ---------- */
 
+// An app that was still being made when the page reloaded has no code and can never finish.
+async function cleanUp() {
+  for (const a of await allApps()) {
+    if (!a.code && !a.versions?.length) await kv.del('app:' + a.id);
+  }
+}
+
 renderStarters();
-route();
+cleanUp().then(route);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

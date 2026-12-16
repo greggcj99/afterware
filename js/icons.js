@@ -57,25 +57,46 @@ let seq = 0;
 export function iconSVG(name, color, o = {}) {
   const g = GLYPHS[name] || GLYPHS.sparkles;
   const c = validColor(color) || ICON_COLORS[0];
+  // Plain glyph for the picker, list rows and the monochrome manifest icon.
+  if (o.background === false) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><g transform="translate(212 218) scale(25)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;
+  }
   const id = 'aw' + ++seq;
-  const bg = o.background === false ? '' : `
+  // Glass glyph on a lit colour field. The glyph stays the brightest thing in the
+  // icon, so iOS's dark and tinted Home Screen conversions still pick it out.
+  const R = 229; // 22.37% corner, Apple's continuous-corner approximation
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
     <defs>
-      <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${shade(c, 0.1)}"/><stop offset="1" stop-color="${shade(c, -0.1)}"/>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${shade(c, 0.2)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.28)}"/>
       </linearGradient>
-      <radialGradient id="${id}s" cx="0.5" cy="-0.05" r="0.85">
-        <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.7" stop-color="#fff" stop-opacity="0"/>
+      <radialGradient id="${id}g" cx="0.5" cy="0.5" r="0.42">
+        <stop offset="0" stop-color="${shade(c, 0.45)}" stop-opacity="0.55"/><stop offset="1" stop-color="${shade(c, 0.45)}" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#fff" stop-opacity="0.22"/>
+      </linearGradient>
+      <linearGradient id="${id}f" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="23">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${shade(c, 0.72)}"/>
+      </linearGradient>
+      <linearGradient id="${id}h" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="16">
+        <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="${id}s" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="0.55"/></filter>
     </defs>
     <rect width="1024" height="1024" fill="url(#${id}b)"/>
-    <rect width="1024" height="1024" fill="url(#${id}s)"/>`;
-  // 24-unit glyph scaled to 600 px: about 59% of the canvas, inside Apple's icon grid.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${bg}
-    <g transform="translate(212 218) scale(25)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${g}</g>
+    <rect width="1024" height="1024" fill="url(#${id}g)"/>
+    <path d="M0 0H1024V300C700 420 340 440 0 520Z" fill="#fff" opacity="0.07"/>
+    <g transform="translate(212 218) scale(25)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(0 0.75)" stroke="${shade(c, -0.6)}" stroke-width="2.7" opacity="0.45" filter="url(#${id}s)">${g}</g>
+      <g stroke="#fff" stroke-width="2.7" opacity="0.5">${g}</g>
+      <g stroke="url(#${id}f)" stroke-width="1.7" opacity="0.92">${g}</g>
+      <g transform="translate(-0.2 -0.42)" stroke="url(#${id}h)" stroke-width="0.55">${g}</g>
+    </g>
+    <rect x="5" y="5" width="1014" height="1014" rx="${R - 4}" fill="none" stroke="url(#${id}r)" stroke-width="10"/>
   </svg>`;
 }
 
-/** The icon as a PNG data URL, for apple-touch-icon and manifests. */
 export function iconPNG(name, color, size = 180, o = {}) {
   return new Promise((resolve, reject) => {
     const img = new Image();

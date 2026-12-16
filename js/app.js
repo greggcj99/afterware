@@ -1,10 +1,10 @@
 // Afterware builder.
 import { kv, listByPrefix, uid } from './store.js';
-import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile } from './runtime.js';
+import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile, buildSrcdoc, SANDBOX } from './runtime.js';
 import { generate, settings, MODELS, friendlyError } from './ai.js';
-import { STARTERS, BLANK } from './starters.js';
+import { STARTERS, CATEGORIES, BLANK } from './starters.js';
 import * as backup from './backup.js';
-import { startLenses } from './lens.js';
+import { startLenses, refreshLenses } from './lens.js';
 import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
@@ -112,7 +112,12 @@ async function route() {
     return route();
   }
   const m = h.match(/^#\/app\/([a-z0-9]+)/i);
+  const t = h.match(/^#\/templates(?:\/([a-z0-9]+))?/i);
+  $('#templates').hidden = !t || !!t[1];
+  $('#viewer').hidden = !t || !t[1];
+  if (!t || !t[1]) $('#vFrame').srcdoc = '';
   if (m) return openEditor(m[1]);
+  if (t) return showTemplates(t[1]);
   return showHome();
 }
 addEventListener('hashchange', route);
@@ -122,6 +127,8 @@ addEventListener('hashchange', route);
 async function showHome() {
   await leaveEditor();
   $('#editor').hidden = true;
+  $('#templates').hidden = true;
+  $('#viewer').hidden = true;
   $('#home').hidden = false;
   document.title = 'Afterware';
   const apps = await allApps();
@@ -139,18 +146,111 @@ async function showHome() {
 }
 
 function renderStarters() {
-  $('#starters').innerHTML = STARTERS.map(
-    (s) => `<button class="cell starter" data-key="${s.key}">${iconHTML(s, 'row-app')}<span class="row-label"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span><span class="chev"></span></button>`,
-  ).join('');
-  $('#starters').onclick = async (e) => {
-    const b = e.target.closest('.starter');
-    if (!b) return;
-    const s = STARTERS.find((x) => x.key === b.dataset.key);
-    // A template is a way to get your copy of it, not a new copy on every tap.
-    const mine = (await allApps()).find((a) => starterOf(a) === s.key);
-    const app = mine || (await createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, starter: s.key }));
-    location.hash = '#/app/' + app.id;
+  $('#starters').innerHTML = STARTERS.map(templateCard).join('');
+  $('#starters').onclick = (e) => {
+    const b = e.target.closest('.tcard');
+    if (b) location.hash = '#/templates/' + b.dataset.key;
   };
+  lazyPreviews($('#starters'));
+}
+
+// A template is a way to get your copy of it, not a new copy on every tap.
+async function useTemplate(key) {
+  const s = STARTERS.find((x) => x.key === key);
+  if (!s) return;
+  const mine = (await allApps()).find((a) => starterOf(a) === s.key);
+  const app = mine || (await createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, starter: s.key }));
+  location.hash = '#/app/' + app.id;
+}
+
+/* ---------- template gallery ---------- */
+
+// Each card shows the template actually running, shrunk down. Previews start with no
+// saved data and can't save any (nothing listens to their storage messages).
+const previewDoc = (s) => buildSrcdoc(s.code, 'preview' + s.key, {});
+function templateCard(s) {
+  return `<button class="tcard starter" data-key="${s.key}" style="--c:${s.color}">
+    <span class="tcard-shot"><iframe data-key="${s.key}" tabindex="-1" aria-hidden="true" sandbox="${SANDBOX}"></iframe></span>
+    <span class="tcard-meta">${iconHTML(s, 'sm')}<span><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span></span>
+  </button>`;
+}
+function lazyPreviews(root) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const f = e.target;
+      f.style.setProperty('--s', (f.parentElement.clientWidth / 390).toFixed(4));
+      f.srcdoc = previewDoc(STARTERS.find((x) => x.key === f.dataset.key));
+      io.unobserve(f);
+    }
+  }, { root: root.classList.contains('shelf') ? root : null, rootMargin: '200px' });
+  root.querySelectorAll('iframe[data-key]').forEach((f) => io.observe(f));
+}
+
+let tplCat = 'all';
+async function showTemplates(key) {
+  await leaveEditor();
+  $('#home').hidden = true;
+  $('#editor').hidden = true;
+  if (key) return showViewer(key);
+  document.title = 'Templates · Afterware';
+  $('#tplCats').innerHTML = [{ key: 'all', name: 'All' }, ...CATEGORIES]
+    .map((c) => `<button class="pill ${c.key === tplCat ? 'on' : ''}" data-cat="${c.key}">${esc(c.name)}</button>`).join('');
+  $('#tplCats').onclick = (e) => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    tplCat = b.dataset.cat;
+    showTemplates();
+  };
+  const list = STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat);
+  $('#tplGrid').innerHTML = list.map(templateCard).join('');
+  $('#tplGrid').onclick = (e) => {
+    const b = e.target.closest('.tcard');
+    if (b) location.hash = '#/templates/' + b.dataset.key;
+  };
+  lazyPreviews($('#tplGrid'));
+  refreshLenses();
+}
+
+async function showViewer(key) {
+  const list = STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat).some((s) => s.key === key)
+    ? STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat) : STARTERS;
+  const i = list.findIndex((s) => s.key === key);
+  if (i < 0) { location.hash = '#/templates'; return; }
+  const s = list[i];
+  document.title = s.name + ' · Afterware';
+  $('#vIdent').innerHTML = `${iconHTML(s, 'sm')}<span>${esc(s.name)}</span>`;
+  $('#vBlurb').textContent = s.blurb;
+  const mine = (await allApps()).find((a) => starterOf(a) === s.key);
+  $('#vUse').textContent = mine ? 'Open yours' : 'Use this';
+  $('#vUse').onclick = () => useTemplate(s.key);
+  const f = $('#vFrame');
+  f.setAttribute('sandbox', SANDBOX);
+  if (f.dataset.key !== s.key) { f.dataset.key = s.key; f.srcdoc = previewDoc(s); }
+  $('#vDots').innerHTML = list.map((x, j) => `<a href="#/templates/${x.key}" class="${j === i ? 'on' : ''}" aria-label="${esc(x.name)}"></a>`).join('');
+  const go = (d) => { location.hash = '#/templates/' + list[(i + d + list.length) % list.length].key; };
+  $('#vPrev').onclick = () => go(-1);
+  $('#vNext').onclick = () => go(1);
+  viewerGo = go;
+  refreshLenses();
+}
+// Swipe left or right anywhere outside the running app to move between templates.
+let viewerGo = null;
+{
+  let x0 = null, y0 = 0;
+  const v = $('#viewer');
+  v.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  v.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) viewerGo?.(dx < 0 ? 1 : -1);
+  });
+  addEventListener('keydown', (e) => {
+    if ($('#viewer').hidden || e.target.closest?.('input,textarea')) return;
+    if (e.key === 'ArrowRight') viewerGo?.(1);
+    if (e.key === 'ArrowLeft') viewerGo?.(-1);
+  });
 }
 
 $('#makeForm').onsubmit = async (e) => {

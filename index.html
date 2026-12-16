@@ -38,8 +38,8 @@
     <p>Jot down an app below, or start from a template. Everything you make stays on this phone.</p>
   </div>
 
-  <h2 class="group-title">Templates</h2>
-  <div id="starters" class="group"></div>
+  <div class="group-head"><h2 class="group-title">Templates</h2><a class="text-btn" href="#/templates" id="allTemplates">See all</a></div>
+  <div id="starters" class="shelf"></div>
 
   <h2 class="group-title">More</h2>
   <div class="group">
@@ -55,6 +55,37 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
   </form>
+</section>
+
+<section id="templates" class="view" hidden>
+  <header class="top">
+    <a href="#/" class="icon" aria-label="Back" id="tplBack">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 class="top-title">Templates</h1>
+  </header>
+  <p class="tpl-intro">Little tools nobody sells, because they’re yours. Try one, then make it your own or ask Claude to change it.</p>
+  <div class="chips" id="tplCats"></div>
+  <div class="tpl-grid" id="tplGrid"></div>
+</section>
+
+<section id="viewer" class="view" hidden>
+  <header class="top">
+    <a href="#/templates" class="icon" aria-label="All templates" id="vBack">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <span class="ident" id="vIdent"></span>
+    <button class="primary" id="vUse">Use this</button>
+  </header>
+  <div class="v-stage" id="vStage">
+    <div class="v-phone"><iframe id="vFrame" title="Template preview"></iframe></div>
+  </div>
+  <p class="v-blurb" id="vBlurb"></p>
+  <nav class="v-nav">
+    <button class="icon" id="vPrev" aria-label="Previous template"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="v-dots" id="vDots"></div>
+    <button class="icon" id="vNext" aria-label="Next template"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
 </section>
 
 <section id="editor" class="view" hidden>

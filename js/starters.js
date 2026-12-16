@@ -370,15 +370,21 @@ reset.onclick = () => { s.done = []; save(); };
 render();`);
 
 export const STARTERS = [
-  { key: 'lasttime', name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e', blurb: 'When did I last change the sheets?', code: lastTime },
-  { key: 'didi', name: 'Did I?', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
-  { key: 'leftovers', name: 'Leftovers', icon: 'utensils', color: '#b45309', blurb: 'Is that curry still good?', code: leftovers },
-  { key: 'parked', name: 'Parked', icon: 'car', color: '#2f6fe4', blurb: 'Level 3, by the lifts. Meter: 12 min.', code: parked },
-  { key: 'iou', name: 'IOU', icon: 'coins', color: '#178a4e', blurb: 'Running tabs with housemates.', code: iou },
-  { key: 'gifts', name: 'Gift Ideas', icon: 'gift', color: '#d93f4c', blurb: 'Save it when they mention it.', code: gifts },
-  { key: 'dinner', name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
-  { key: 'scores', name: 'Score Pad', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
-  { key: 'packing', name: 'Packing', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
+  { key: 'lasttime', cat: 'home', name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e', blurb: 'When did I last change the sheets?', code: lastTime },
+  { key: 'didi', cat: 'home', name: 'Did I?', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
+  { key: 'leftovers', cat: 'home', name: 'Leftovers', icon: 'utensils', color: '#b45309', blurb: 'Is that curry still good?', code: leftovers },
+  { key: 'parked', cat: 'out', name: 'Parked', icon: 'car', color: '#2f6fe4', blurb: 'Level 3, by the lifts. Meter: 12 min.', code: parked },
+  { key: 'iou', cat: 'people', name: 'IOU', icon: 'coins', color: '#178a4e', blurb: 'Running tabs with housemates.', code: iou },
+  { key: 'gifts', cat: 'people', name: 'Gift Ideas', icon: 'gift', color: '#d93f4c', blurb: 'Save it when they mention it.', code: gifts },
+  { key: 'dinner', cat: 'people', name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
+  { key: 'scores', cat: 'people', name: 'Score Pad', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
+  { key: 'packing', cat: 'out', name: 'Packing', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
+];
+
+export const CATEGORIES = [
+  { key: 'home', name: 'Around the house' },
+  { key: 'out', name: 'Out and about' },
+  { key: 'people', name: 'With people' },
 ];
 
 export const BLANK = blank;

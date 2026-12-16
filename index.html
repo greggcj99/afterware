@@ -36,6 +36,11 @@
     </div>
   </form>
 
+  <div id="backupNudge" class="nudge" hidden>
+    <div><b>Back up your apps</b><span id="nudgeText"></span></div>
+    <button class="pill" id="nudgeBtn">Back up</button>
+  </div>
+
   <div class="section-head"><h2>Your apps</h2></div>
   <div id="apps" class="grid"></div>
   <p id="noApps" class="empty">Nothing yet. What you make lives on this phone, not on a store.</p>
@@ -48,8 +53,8 @@
   <div class="section-head"><h2>Start from</h2></div>
   <div id="starters" class="starters"></div>
 
-  <div class="section-head"><h2>Have an app file?</h2></div>
-  <label class="ghost filebtn">Import from Files<input type="file" id="importFile" accept=".html,.htm,text/html" hidden></label>
+  <div class="section-head"><h2>Have a file?</h2></div>
+  <label class="ghost filebtn">Import an app or backup<input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" hidden></label>
 
   <footer>Afterware prototype. Your apps and your API key stay in this browser.</footer>
 </section>

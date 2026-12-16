@@ -43,6 +43,8 @@ try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}ca
 try{Object.defineProperty(window,'sessionStorage',{value:ss,configurable:true})}catch(e){}
 window.afterware={appId:${JSON.stringify(appId)},storage:ls,widget:{set:function(p){try{post({t:'widget',p:JSON.parse(JSON.stringify(p))})}catch(e){}},clear:function(){post({t:'widget',p:null})}}};
 ['log','info','warn','error'].forEach(function(l){var o=console[l];console[l]=function(){try{post({t:'log',l:l,m:Array.prototype.map.call(arguments,function(a){try{return typeof a==='string'?a:JSON.stringify(a)}catch(e){return String(a)}}).join(' ')})}catch(e){}return o.apply(console,arguments)}});
+var ht=null;addEventListener('touchstart',function(e){if(e.touches.length===2){clearTimeout(ht);ht=setTimeout(function(){post({t:'menu'})},700)}else clearTimeout(ht)},{passive:true,capture:true});
+['touchend','touchcancel','touchmove'].forEach(function(n){addEventListener(n,function(){clearTimeout(ht)},{passive:true,capture:true})});
 addEventListener('error',function(e){post({t:'log',l:'error',m:(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')})});
 addEventListener('unhandledrejection',function(e){post({t:'log',l:'error',m:'Unhandled: '+(e.reason&&e.reason.message||e.reason)})});
 })();<\/script>`;
@@ -64,10 +66,12 @@ export const SANDBOX =
 
 // Keeps one app's storage in memory and in IndexedDB, and answers its iframe's messages.
 export class AppHost {
-  constructor(appId, { onLog, onWidget } = {}) {
+  constructor(appId, { onLog, onWidget, onChange, onMenu } = {}) {
     this.appId = appId;
     this.onLog = onLog;
     this.onWidget = onWidget;
+    this.onChange = onChange;
+    this.onMenu = onMenu;
     this.data = null;
     this.frame = null;
     this._pending = false;
@@ -92,10 +96,12 @@ export class AppHost {
     else if (m.t === 'del') delete this.data[m.k];
     else if (m.t === 'clear') this.data = {};
     else if (m.t === 'log') return this.onLog?.(m.l, m.m);
+    else if (m.t === 'menu') return this.onMenu?.();
     else if (m.t === 'widget') {
       kv.set('widget:' + this.appId, m.p ? { ...m.p, at: Date.now() } : null);
       return this.onWidget?.(m.p);
     } else return;
+    this.onChange?.();
     // Save right away (batched per tick): Home Screen apps can be closed at any moment.
     if (!this._pending) {
       this._pending = true;
@@ -108,6 +114,10 @@ export class AppHost {
   async resetData() {
     this.data = {};
     await kv.del('data:' + this.appId);
+  }
+  async replaceData(data) {
+    this.data = { ...(data || {}) };
+    await kv.set('data:' + this.appId, this.data);
   }
   dispose() {
     if (this.data) kv.set('data:' + this.appId, this.data);

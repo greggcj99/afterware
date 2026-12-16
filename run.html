@@ -35,6 +35,15 @@
   #launcher li a { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: inherit; text-decoration: none; border-bottom: 1px solid #2a2a2d; }
   #launcher li img { width: 40px; height: 40px; border-radius: 10px; }
   #err { color: #ff6b6b; }
+  #tip { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%); background: rgba(20,20,22,.92); color: #f2efe8;
+    font: 600 14px system-ui, -apple-system, sans-serif; padding: 10px 16px; border-radius: 999px; z-index: 3; white-space: nowrap; }
+  #menu { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 4; display: flex; align-items: flex-end; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+  #menu .card { width: 100%; max-width: 520px; margin: 0 auto; background: #161618; color: #f2efe8; border-radius: 24px 24px 0 0; padding: 18px 20px calc(env(safe-area-inset-bottom) + 20px); box-sizing: border-box; }
+  #menu .mh { display: flex; align-items: center; } #menu .mh b { flex: 1; font-size: 18px; }
+  #menu .x { background: none; border: 0; color: #a9a59d; font-size: 18px; padding: 6px; }
+  #menu p { color: #8f8b83; font-size: 14px; margin: 6px 0 14px; } #menu .small { font-size: 13px; margin-top: 14px; }
+  #menu .mb { display: flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 14px; margin-top: 8px; background: #212124; color: #f2efe8; border: 0; font: 600 16px system-ui, -apple-system, sans-serif; text-decoration: none; cursor: pointer; width: 100%; }
+  #menu .mb.primary { background: #ff5b2e; color: #160803; }
 </style>
 </head>
 <body>
@@ -45,6 +54,19 @@
   <div class="t"><b id="hintName"></b><span>Tap Share, then <b style="display:inline">Add to Home Screen</b>.</span>
     <div style="margin-top:4px"><a id="remixLink" href="#">Remix in Afterware →</a></div></div>
   <button class="x" id="hintClose" aria-label="Dismiss">✕</button>
+</div>
+
+<div id="tip" hidden>Hold two fingers on the screen for backup options.</div>
+
+<div id="menu" hidden>
+  <div class="card">
+    <div class="mh"><b id="menuName"></b><button class="x" id="menuClose" aria-label="Close">✕</button></div>
+    <p id="menuLast"></p>
+    <button class="mb primary" id="menuBackup">Back up this app</button>
+    <label class="mb">Restore from a backup<input type="file" id="menuRestore" accept=".json,application/json" hidden></label>
+    <a class="mb" id="menuRemix" href="#">Edit a copy in Afterware</a>
+    <p class="small">Backups hold the app and everything it has saved. Keep them in Files or iCloud Drive.</p>
+  </div>
 </div>
 
 <div id="launcher" hidden>

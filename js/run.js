@@ -2,6 +2,7 @@
 // (#a=...), so each Home Screen icon points at its own app with no server needed.
 import { kv, listByPrefix } from './store.js';
 import { AppHost, pack, unpack, fromFile, iconDataURL } from './runtime.js';
+import * as backup from './backup.js';
 
 const $ = (s) => document.querySelector(s);
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -39,9 +40,22 @@ async function runApp(app, packed) {
   await kv.set('installed:' + app.id, { id: app.id, name: app.name, emoji: app.emoji, color: app.color, packed, at: Date.now() });
   const frame = $('#frame');
   frame.hidden = false;
-  const host = new AppHost(app.id, { onLog: (l, m) => console[l]?.('[app]', m) });
+  const host = new AppHost(app.id, {
+    onLog: (l, m) => console[l]?.('[app]', m),
+    onMenu: () => openMenu(app, host, frame),
+  });
   await host.run(frame, app.code);
   addEventListener('pagehide', () => host.dispose());
+  backup.protectStorage();
+
+  // Home Screen apps have no browser chrome, so tell people once how to reach backups.
+  if (standalone && !localStorage.getItem('aw.tip.menu')) {
+    localStorage.setItem('aw.tip.menu', '1');
+    const tip = $('#tip');
+    tip.hidden = false;
+    setTimeout(() => (tip.hidden = true), 5000);
+    tip.onclick = () => (tip.hidden = true);
+  }
 
   if (!standalone && !sessionStorage.getItem('aw.hint.' + app.id)) {
     $('#hintIcon').src = icon;
@@ -53,6 +67,39 @@ async function runApp(app, packed) {
       sessionStorage.setItem('aw.hint.' + app.id, '1');
     };
   }
+}
+
+// Backup menu for one app, opened by holding two fingers on the screen.
+function openMenu(app, host, frame) {
+  const m = $('#menu');
+  $('#menuName').textContent = app.name;
+  $('#menuLast').textContent = 'Last backup of this app: ' + backup.ago(+localStorage.getItem('aw.lastBackup.' + app.id) || 0);
+  m.hidden = false;
+  $('#menuClose').onclick = () => (m.hidden = true);
+  $('#menuBackup').onclick = async () => {
+    await host.load();
+    const ok = await backup.saveFile(backup.backupFile(backup.appBackup(app, host.data), app.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-backup'));
+    if (ok) {
+      localStorage.setItem('aw.lastBackup.' + app.id, String(Date.now()));
+      m.hidden = true;
+    }
+  };
+  $('#menuRestore').onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const data = backup.dataFor(app.id, await backup.readJSON(f));
+      if (!data) throw new Error();
+      if (!confirm(`Replace ${app.name}'s data on this phone with the backup?`)) return;
+      await host.replaceData(data);
+      await host.run(frame, app.code);
+      m.hidden = true;
+    } catch {
+      alert(`That file has no backup of ${app.name}.`);
+    }
+  };
+  $('#menuRemix').href = 'index.html#remix=' + location.hash.slice(3);
 }
 
 async function showLauncher(message) {

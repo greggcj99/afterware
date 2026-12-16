@@ -3,6 +3,7 @@ import { kv, listByPrefix, uid } from './store.js';
 import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile } from './runtime.js';
 import { generate, settings, MODELS, friendlyError } from './ai.js';
 import { STARTERS, BLANK } from './starters.js';
+import * as backup from './backup.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -25,6 +26,7 @@ async function allApps() {
 const getApp = (id) => kv.get('app:' + id);
 async function putApp(app) {
   app.updatedAt = Date.now();
+  backup.markChanged();
   await kv.set('app:' + app.id, app);
   return app;
 }
@@ -51,6 +53,7 @@ async function createApp({ name, emoji, color, code, prompts = [], remixedFrom =
     versions: code ? [{ at: Date.now(), code, note: remixedFrom ? 'Remixed from ' + remixedFrom : 'Created' }] : [],
     createdAt: Date.now(),
   };
+  backup.protectStorage();
   return putApp(app);
 }
 function addVersion(app, note) {
@@ -122,6 +125,8 @@ async function showHome() {
   document.title = 'Afterware';
   const apps = await allApps();
   $('#noApps').hidden = apps.length > 0;
+  $('#backupNudge').hidden = !apps.length || !backup.backupIsStale();
+  $('#nudgeText').textContent = 'Last backup: ' + backup.ago(backup.lastBackup());
   $('#apps').innerHTML = apps
     .map((a) => `<button class="tile ${making.has(a.id) ? 'making' : ''}" data-id="${a.id}">${iconHTML(a)}<span>${esc(a.name)}</span></button>`)
     .join('');
@@ -197,6 +202,7 @@ $('#importFile').onchange = async (e) => {
   e.target.value = '';
   if (!f) return;
   try {
+    if (/\.json$/i.test(f.name) || f.type === 'application/json') return restoreFrom(f);
     const src = await fromFile(f);
     const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, reuse: true });
     toast('Imported ' + app.name);
@@ -219,7 +225,23 @@ function openSettings(why) {
     <label for="sEffort">Effort</label>
     <select id="sEffort">${['low', 'medium', 'high'].map((x) => `<option ${x === settings.effort ? 'selected' : ''}>${x}</option>`).join('')}</select>
     <div class="row" style="margin-top:18px"><button class="ghost" id="sClear">Remove key</button><button class="primary" id="sSave">Save</button></div>
+    <h4 class="sub">Keeping your apps safe</h4>
+    <p id="sStore">Checking storage…</p>
+    <p>Last backup: <b>${backup.ago(backup.lastBackup())}</b>. A backup is one file with every app, its versions and its data. Keep it in Files or iCloud Drive.</p>
+    <div class="row"><button class="primary" id="sBackup">Back up everything</button>
+    <label class="ghost" style="justify-content:center">Restore<input type="file" id="sRestore" accept=".json,application/json" hidden></label></div>
+    <p class="note" style="margin-top:14px">Apps on your Home Screen keep their own data. To back that up, open the app, hold two fingers on the screen, and choose “Back up this app”.</p>
   `);
+  backup.isProtected().then((p) => {
+    const el = body.querySelector('#sStore');
+    if (el) el.innerHTML = p
+      ? '✓ <b>Protected.</b> This browser has agreed not to clear Afterware’s storage on its own.'
+      : p === false
+        ? '<b>Not protected yet.</b> Safari may clear website data you haven’t used for a while. Add Afterware to your Home Screen and keep a backup.'
+        : 'This browser can’t say whether storage is protected. Keep a backup.';
+  });
+  body.querySelector('#sBackup').onclick = backupNow;
+  body.querySelector('#sRestore').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) restoreFrom(f); };
   body.querySelector('#sSave').onclick = () => {
     settings.key = body.querySelector('#sKey').value;
     settings.model = body.querySelector('#sModel').value;
@@ -230,6 +252,29 @@ function openSettings(why) {
   body.querySelector('#sClear').onclick = () => { settings.key = ''; closeSheet(); toast('Key removed'); };
 }
 $('#settingsBtn').onclick = () => openSettings();
+
+async function backupNow() {
+  const all = await backup.collectAll();
+  if (!all.apps.length) return toast('No apps to back up yet');
+  const ok = await backup.saveFile(backup.backupFile(all, 'afterware-backup'));
+  if (!ok) return;
+  backup.markBackedUp();
+  closeSheet();
+  toast(`Backed up ${all.apps.length} app${all.apps.length === 1 ? '' : 's'}`);
+  if (!current) showHome();
+}
+
+async function restoreFrom(file) {
+  try {
+    const r = await backup.restoreAll(await backup.readJSON(file));
+    closeSheet();
+    toast(`Restored: ${r.added} new, ${r.updated} updated` + (r.kept ? `, ${r.kept} already up to date` : ''));
+    if (current) location.hash = '#/'; else showHome();
+  } catch {
+    toast('That file is not an Afterware backup');
+  }
+}
+$('#nudgeBtn').onclick = backupNow;
 
 /* ---------- editor ---------- */
 
@@ -295,6 +340,7 @@ async function openEditor(id) {
   host = new AppHost(app.id, {
     onLog: log,
     onWidget: () => {},
+    onChange: backup.markChanged,
   });
   setTab('preview');
   await runPreview();
@@ -605,4 +651,5 @@ async function cleanUp() {
 
 renderStarters();
 cleanUp().then(route);
+listByPrefix('app:').then((a) => a.length && backup.protectStorage());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

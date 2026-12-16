@@ -7,6 +7,10 @@ import * as backup from './backup.js';
 
 const $ = (s) => document.querySelector(s);
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// Afterware's "Add to Home Screen" button opens run.html?install#a=…. Drop the flag
+// before anything reads the URL, so the Home Screen icon saves the clean link.
+const wantInstall = new URLSearchParams(location.search).has('install');
+if (wantInstall) history.replaceState(null, '', location.pathname + location.hash);
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -63,13 +67,29 @@ async function runApp(app, packed) {
     tip.onclick = () => (tip.hidden = true);
   }
 
+  // In Safari (not yet on the Home Screen): guide people through Safari's own steps.
+  // Arriving from Afterware's "Add to Home Screen" button shows every step and an arrow
+  // at Safari's ⋯ button; arriving from a shared link starts folded, tap to unfold.
   if (!standalone && !sessionStorage.getItem('aw.hint.' + app.id)) {
+    const wanted = wantInstall;
+    const iPhone = /iPhone|iPod/.test(navigator.userAgent);
+    const hint = $('#hint');
     $('#hintIcon').src = icon;
     $('#hintName').textContent = app.name;
     $('#remixLink').href = 'index.html#remix=' + packed;
-    $('#hint').hidden = false;
+    hint.classList.toggle('min', !wanted);
+    $('#hintSub').textContent = wanted ? 'Four taps to put it on your Home Screen' : 'Tap to put it on your Home Screen';
+    hint.hidden = false;
+    $('#arrow').hidden = !(wanted && iPhone);
+    hint.onclick = (e) => {
+      if (e.target.closest('#hintClose, a') || !hint.classList.contains('min')) return;
+      hint.classList.remove('min');
+      $('#hintSub').textContent = 'Four taps to put it on your Home Screen';
+      $('#arrow').hidden = !iPhone;
+    };
     $('#hintClose').onclick = () => {
-      $('#hint').hidden = true;
+      hint.hidden = true;
+      $('#arrow').hidden = true;
       sessionStorage.setItem('aw.hint.' + app.id, '1');
     };
   }

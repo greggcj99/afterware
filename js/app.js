@@ -123,6 +123,15 @@ addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
 
+const HOME_GLYPH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+// One line under an app's name: the shelf's blurb, or what you asked for.
+function blurbOf(a) {
+  const s = STARTERS.find((x) => x.key === starterOf(a));
+  if (s) return s.blurb;
+  const p = a.prompts?.[0];
+  return p ? p.charAt(0).toUpperCase() + p.slice(1) : 'Made by you';
+}
+
 async function showHome() {
   await leaveEditor();
   $('#editor').hidden = true;
@@ -136,9 +145,14 @@ async function showHome() {
   $('#nudgeText').textContent = 'Last backup: ' + backup.ago(backup.lastBackup());
   $('#backupRowValue').textContent = apps.length ? backup.ago(backup.lastBackup()) : '';
   $('#apps').innerHTML = apps
-    .map((a) => `<button class="tile ${making.has(a.id) ? 'making' : ''}" data-id="${a.id}">${iconHTML(a)}<span>${esc(a.name)}</span></button>`)
+    .map((a) => `<div class="app-row ${making.has(a.id) ? 'making' : ''}">
+      <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being made…' : esc(blurbOf(a))}</small></span></button>
+      ${a.code ? `<button class="text-btn add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">${HOME_GLYPH}Add to Home</button>` : ''}
+    </div>`)
     .join('');
-  $('#apps').onclick = (e) => {
+  $('#apps').onclick = async (e) => {
+    const add = e.target.closest('[data-add]');
+    if (add) return openInstall(await getApp(add.dataset.add));
     const t = e.target.closest('.tile');
     if (t) location.hash = '#/app/' + t.dataset.id;
   };
@@ -669,19 +683,16 @@ $('#identBtn').onclick = () => {
 
 $('#installBtn').onclick = () => openInstall();
 
-async function openInstall() {
-  if (!current?.code) return toast('Make the app first');
-  const url = await runLink(current);
-  const body = openSheet('Put it on your Home Screen', `
-    <p>${esc(current.name)} gets its own icon and opens full screen, even offline.</p>
-    <ol class="steps">
-      <li>Tap “Open app page” below. It opens in Safari.</li>
-      <li>Tap the Share button, then “Add to Home Screen”.</li>
-      <li>Keep “Open as Web App” on, then tap Add.</li>
-    </ol>
-    <div class="row"><button class="primary" id="openRun">Open app page</button></div>
-    <p class="note" style="margin-top:16px">The whole app travels inside the link, so it needs no server. Data you enter in the Home Screen app stays in that app.</p>`);
-  body.querySelector('#openRun').onclick = () => { window.open(url, '_blank'); };
+// A web page can't open Safari's "Add to Home Screen" itself (no install API on iOS,
+// and the share sheet a page can open doesn't offer it). So this goes straight to the
+// app's own page with a step-by-step guide that points at Safari's buttons.
+async function openInstall(app = current) {
+  if (!app?.code) return toast('Make the app first');
+  const url = (await runLink(app)).replace('run.html#', 'run.html?install#');
+  await leaveEditor();
+  // Inside a Home Screen web app there's no Safari bar to add from, so use Safari.
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) window.open(url, '_blank');
+  else location.href = url;
 }
 
 $('#moreBtn').onclick = () => {

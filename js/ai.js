@@ -35,9 +35,6 @@ Rules for every app:
 - Mobile first: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">, large touch targets, respect env(safe-area-inset-*), no hover-only interactions, font-size of inputs at least 16px.
 - Look native and calm: system-ui font, support light and dark mode with prefers-color-scheme.
 - Save the person's data with localStorage so it survives relaunches.
-- If the app has a number, short list or counter worth glancing at, publish it for a Home Screen widget whenever it changes:
-  window.afterware && afterware.widget.set({ template: "stat", title: "Water", value: "5 / 8", progress: 0.62 })
-  Templates: "stat" {title, value, progress?}, "list" {title, items: [string]}, "counter" {title, value}.
 - Keep it small and focused on what was asked. No sign-in, no placeholder content, no lorem ipsum.
 
 Reply with only the HTML document. No Markdown fences and no explanation.`;

@@ -123,8 +123,9 @@ async function showHome() {
   document.title = 'Afterware';
   const apps = await allApps();
   $('#noApps').hidden = apps.length > 0;
-  $('#backupNudge').hidden = !apps.length || !backup.backupIsStale();
+  $('#backupNudge').hidden = !apps.length || !backup.backupIsStale(Math.min(...apps.map((a) => a.createdAt || Date.now())));
   $('#nudgeText').textContent = 'Last backup: ' + backup.ago(backup.lastBackup());
+  $('#backupRowValue').textContent = apps.length ? backup.ago(backup.lastBackup()) : '';
   $('#apps').innerHTML = apps
     .map((a) => `<button class="tile ${making.has(a.id) ? 'making' : ''}" data-id="${a.id}">${iconHTML(a)}<span>${esc(a.name)}</span></button>`)
     .join('');
@@ -132,39 +133,11 @@ async function showHome() {
     const t = e.target.closest('.tile');
     if (t) location.hash = '#/app/' + t.dataset.id;
   };
-  renderWidgets(apps);
-}
-
-async function renderWidgets(apps) {
-  const items = [];
-  for (const a of apps) {
-    const w = await kv.get('widget:' + a.id);
-    if (w) items.push([a, w]);
-  }
-  $('#widgetsWrap').hidden = !items.length;
-  $('#widgets').innerHTML = items.map(([a, w]) => widgetHTML(a, w)).join('');
-  $('#widgets').onclick = (e) => {
-    const t = e.target.closest('.widget');
-    if (t) location.hash = '#/app/' + t.dataset.id;
-  };
-}
-
-// Mirrors the fixed SwiftUI templates the native widget app would draw.
-function widgetHTML(app, w) {
-  const head = `<div class="w-head">${iconHTML(app)}${esc(w.title || app.name)}</div>`;
-  let body = '';
-  if (w.template === 'list' && Array.isArray(w.items)) {
-    body = w.items.length ? `<ul>${w.items.slice(0, 4).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '<div class="w-val" style="font-size:18px">All done</div>';
-  } else {
-    body = `<div class="w-val">${esc(w.value ?? '')}</div>`;
-    if (typeof w.progress === 'number') body += `<div class="w-bar"><i style="width:${Math.round(Math.max(0, Math.min(1, w.progress)) * 100)}%"></i></div>`;
-  }
-  return `<button class="widget" data-id="${app.id}" style="--wc:${esc(app.color)}">${head}${body}</button>`;
 }
 
 function renderStarters() {
   $('#starters').innerHTML = STARTERS.map(
-    (s) => `<button class="starter" data-key="${s.key}">${iconHTML(s)}<div><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></div></button>`,
+    (s) => `<button class="cell starter" data-key="${s.key}">${iconHTML(s, 'row-app')}<span class="row-label"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span><span class="chev"></span></button>`,
   ).join('');
   $('#starters').onclick = async (e) => {
     const b = e.target.closest('.starter');
@@ -187,6 +160,11 @@ $('#makeForm').onsubmit = async (e) => {
 };
 $('#makeInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#makeForm').requestSubmit(); }
+});
+$('#makeInput').addEventListener('input', (e) => {
+  const t = e.target;
+  t.style.height = 'auto';
+  t.style.height = Math.min(120, t.scrollHeight) + 'px';
 });
 
 $('#blankBtn').onclick = async () => {
@@ -273,6 +251,9 @@ async function restoreFrom(file) {
   }
 }
 $('#nudgeBtn').onclick = backupNow;
+$('#backupRowBtn').onclick = backupNow;
+// Small line glyphs for the list rows.
+document.querySelectorAll('[data-glyph]').forEach((el) => { el.innerHTML = iconSVG(el.dataset.glyph, '#000', { background: false }); });
 
 /* ---------- editor ---------- */
 

@@ -16,7 +16,7 @@ Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on
 
 | File | Job |
 |---|---|
-| `index.html`, `js/app.js`, `styles.css` | The builder. It has your apps, starters, a code editor, a live preview, versions, and menus for sharing, files and installing. |
+| `index.html`, `js/app.js`, `styles.css` | The builder, styled after native iOS (large title, Home Screen-style app grid, grouped lists, bottom composer). It has your apps, templates, a code editor, a live preview, versions, and menus for sharing, files and installing. |
 | `js/ai.js` | Prompt-to-app. It calls the Claude API from the browser using your own key (Settings). The key is kept only in this browser's localStorage. Default model is `claude-opus-5-5` at medium effort. It uses server-side refusal fallbacks. |
 | `js/runtime.js` | Runs apps in a sandboxed iframe, with a localStorage shim saved to IndexedDB, a widget API, share-link packing and app files. |
 | `run.html`, `js/run.js` | The runner and launcher. `run.html#a=<packed app>` *is* the app: you add that page to your Home Screen. Without a hash it is a launcher that imports an app file from the Files app. |
@@ -31,7 +31,7 @@ Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on
 - **One app = one HTML file.** The first line holds its metadata: `<!-- afterware {"name","icon","color"} -->`. `icon` is a glyph name from `js/glyphs.js`. Older apps that used `emoji` get mapped to a glyph automatically. Claude and the code editor both produce this same file.
 - **Isolation.** Every app runs in `<iframe sandbox>` without `allow-same-origin`. It can't read the builder's storage or your API key. Its `localStorage` is a shim, persisted per app in IndexedDB (`data:<appId>`).
 - **Share links need no server.** The app is deflated and base64url-encoded into the URL hash (about 2 KB for a starter). `run.html#a=…` runs it. `index.html#remix=…` gives the recipient their own editable copy. Saved data is never included.
-- **Widgets (launch path B).** Apps call `afterware.widget.set({template:"stat"|"list"|"counter", …})`. For now the builder's home screen renders these with the same fixed templates the future SwiftUI widget app would use.
+- **Widgets (launch path B), parked.** The runtime still accepts `afterware.widget.set({...})` and stores the payload, but the builder doesn't show widgets, and Claude isn't asked to add them, until the native widget app exists (Corbin, 2026-12-16).
 - **Files.** "Save as a file" exports a normal runnable `.afterware.html`, with a `<meta name="afterware">` tag. "Import from Files" in the builder or the runner reads it back.
 
 ## Icons and iOS 26

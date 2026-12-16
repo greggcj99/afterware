@@ -376,7 +376,7 @@ del.onclick = () => { if (confirm('Delete this note?')) { ns = ns.filter(n => n 
 q.oninput = render; render();`);
 
 export const STARTERS = [
-  { key: 'water', name: 'Water', icon: 'droplet', color: '#2f6fe4', blurb: 'Count glasses. Feeds a widget.', code: water },
+  { key: 'water', name: 'Water', icon: 'droplet', color: '#2f6fe4', blurb: 'Count glasses each day.', code: water },
   { key: 'tips', name: 'Tip Split', icon: 'receipt', color: '#178a4e', blurb: 'Split a bill fast.', code: tips },
   { key: 'today', name: 'Today', icon: 'list-checks', color: '#e4532c', blurb: 'A list for today only.', code: today },
   { key: 'habits', name: 'Habits', icon: 'flame', color: '#b45309', blurb: 'Tick off days, keep streaks.', code: habits },

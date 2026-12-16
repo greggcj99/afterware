@@ -29,11 +29,14 @@ export const markChanged = () => localStorage.setItem(LAST_CHANGE, String(Date.n
 export const markBackedUp = () => localStorage.setItem(LAST_BACKUP, String(Date.now()));
 export const lastBackup = () => +localStorage.getItem(LAST_BACKUP) || 0;
 
-export function backupIsStale() {
+// Remind only when work would be lost: changes since the last backup, and either a
+// week since that backup or, if there has never been one, apps that are a few days old.
+export function backupIsStale(oldestAppAt = Date.now()) {
   const last = lastBackup();
   const changed = +localStorage.getItem(LAST_CHANGE) || 0;
   if (!changed || changed <= last) return false;
-  return !last || Date.now() - last > REMIND_AFTER_DAYS * 864e5;
+  if (!last) return Date.now() - oldestAppAt > 3 * 864e5;
+  return Date.now() - last > REMIND_AFTER_DAYS * 864e5;
 }
 
 export function ago(t) {

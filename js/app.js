@@ -683,20 +683,22 @@ async function cleanUp() {
   await dedupeStarters();
 }
 
-// Which template an app came from. Older copies weren't tagged, so an app counts as
-// a template copy if it has the template's name and was never remixed, copied or
-// made by Claude.
+// Which template an app came from. Older copies weren't tagged, so any app with a
+// template's name that Claude didn't make counts, including remixes and duplicates
+// of it, which look identical on the home screen.
 const untouched = (a) => (a.versions?.length || 0) <= 1 && !a.prompts?.length && !a.remixedFrom && !a.copyOf;
 function starterOf(a) {
+  if (a.copyOf === 'restored') return null; // you put it back on purpose
   if (a.starter) return a.starter;
-  if (a.prompts?.length || a.remixedFrom || a.copyOf) return null;
+  if (a.prompts?.length) return null;
   return STARTERS.find((s) => s.name === a.name)?.key || null;
 }
 const hasData = (d) => d && typeof d === 'object' && Object.keys(d).length > 0;
 
 // Earlier versions added a new copy of a template on some taps. Keep one copy of each
-// template on the home screen. Extra copies that were never edited move to
-// "Set aside" in Settings, with their saved data left in place, so nothing is lost.
+// template on the home screen. Extra copies move to "Set aside" in Settings, with
+// their code, versions and saved data kept, so nothing is lost. Home Screen apps run
+// from their own link and data, so they keep working.
 async function dedupeStarters() {
   const groups = {};
   for (const a of await allApps()) {
@@ -706,11 +708,11 @@ async function dedupeStarters() {
   let moved = 0;
   for (const list of Object.values(groups)) {
     if (list.length < 2) continue;
-    const info = await Promise.all(list.map(async (a) => ({ a, edited: untouched(a) ? 0 : 1, data: hasData(await kv.get('data:' + a.id)) ? 1 : 0, home: !!(await kv.get('installed:' + a.id)) })));
-    // Prefer an edited copy, then one with saved data, then the most recent.
-    info.sort((x, y) => (y.edited - x.edited) || (y.data - x.data) || ((y.a.updatedAt || 0) - (x.a.updatedAt || 0)));
-    for (const { a, edited, home } of info.slice(1)) {
-      if (edited || home) continue; // your own changes, or on your Home Screen: never moved
+    const info = await Promise.all(list.map(async (a) => ({ a, edited: untouched(a) ? 0 : 1, data: hasData(await kv.get('data:' + a.id)) ? 1 : 0, home: (await kv.get('installed:' + a.id)) ? 1 : 0 })));
+    // Keep the copy most likely to be the one you use: saved data, then your edits,
+    // then on your Home Screen, then the most recent. The rest are set aside whole.
+    info.sort((x, y) => (y.data - x.data) || (y.edited - x.edited) || (y.home - x.home) || ((y.a.updatedAt || 0) - (x.a.updatedAt || 0)));
+    for (const { a } of info.slice(1)) {
       await kv.set('aside:' + a.id, { ...a, asideAt: Date.now() });
       await kv.del('app:' + a.id);
       moved++;

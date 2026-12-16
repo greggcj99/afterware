@@ -86,12 +86,10 @@ export function iconSVG(name, color, o = {}) {
     </defs>
     <rect width="1024" height="1024" fill="url(#${id}b)"/>
     <rect width="1024" height="1024" fill="url(#${id}g)"/>
-    <path d="M0 0H1024V300C700 420 340 440 0 520Z" fill="#fff" opacity="0.07"/>
     <g transform="translate(212 218) scale(25)" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <g transform="translate(0 0.75)" stroke="${shade(c, -0.6)}" stroke-width="2.7" opacity="0.45" filter="url(#${id}s)">${g}</g>
       <g stroke="#fff" stroke-width="2.7" opacity="0.5">${g}</g>
       <g stroke="url(#${id}f)" stroke-width="1.7" opacity="0.92">${g}</g>
-      <g transform="translate(-0.2 -0.42)" stroke="url(#${id}h)" stroke-width="0.55">${g}</g>
     </g>
     <rect x="5" y="5" width="1014" height="1014" rx="${R - 4}" fill="none" stroke="url(#${id}r)" stroke-width="10"/>
   </svg>`;
@@ -113,5 +111,9 @@ export function iconPNG(name, color, size = 180, o = {}) {
 
 /** Inline HTML for the UI. The CSS class rounds the corners like iOS does. */
 export function iconHTML(app, cls = '') {
-  return `<span class="appicon ${cls}">${iconSVG(iconName(app), app.color)}</span>`;
+  // In the builder an icon is real glass: a tinted, see-through lens over the paper,
+  // with the glyph floating on it. Home Screen icons (iconPNG) stay opaque, because
+  // iOS fills any transparent part of a web clip icon with black.
+  const c = validColor(app.color) || ICON_COLORS[0];
+  return `<span class="appicon gi ${cls}" style="--c:${c}">${iconSVG(iconName(app), c, { background: false })}</span>`;
 }

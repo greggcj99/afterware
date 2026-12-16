@@ -12,7 +12,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 async function brand(app) {
   const glyph = iconName(app);
-  const icon = await iconPNG(glyph, app.color, 180);
+  const icon = await iconPNG(glyph, app.color, 360);
   document.title = app.name;
   $('#appTitle').content = app.name;
   $('#touchIcon').href = icon;

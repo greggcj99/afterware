@@ -113,6 +113,33 @@ button { cursor: pointer; }
 .appicon { display: block; border-radius: 22.37%; flex: none; overflow: hidden; }
 .appicon svg { display: block; width: 100%; height: 100%; }
 .appicon.sm { width: 30px; height: 30px; border-radius: 7px; }
+/* Glass icon: a tinted lens over the paper. The paper's dots show through it,
+   magnified (js/lens.js places them), and the glyph floats on top. */
+.appicon.gi {
+  position: relative; isolation: isolate;
+  background-color: color-mix(in srgb, var(--c) 52%, transparent);
+  background-image:
+    linear-gradient(165deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 45%, color-mix(in srgb, var(--c) 40%, rgba(0, 0, 0, .25))),
+    radial-gradient(circle, rgba(255, 255, 255, .28) calc(1px * var(--mag)), transparent calc(1.35px * var(--mag)));
+  background-size: 100% 100%, calc(var(--grid) * var(--mag)) calc(var(--grid) * var(--mag));
+  background-position: 0 0, var(--lx, 0) var(--ly, 0);
+  -webkit-backdrop-filter: blur(3px) saturate(1.8);
+  backdrop-filter: blur(3px) saturate(1.8);
+  box-shadow:
+    inset 0 1.5px 1px -0.5px rgba(255, 255, 255, .85),
+    inset 0 0 0 0.75px rgba(255, 255, 255, .35),
+    inset 0 -2px 3px -1px color-mix(in srgb, var(--c) 50%, rgba(0, 0, 0, .35)),
+    inset 0 0 14px rgba(255, 255, 255, .12),
+    0 1px 1.5px color-mix(in srgb, var(--c) 35%, rgba(0, 0, 0, .2)),
+    0 8px 18px -8px color-mix(in srgb, var(--c) 70%, rgba(0, 0, 0, .5));
+}
+/* Specular light on the upper-left of the lens. */
+.appicon.gi::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 70% at 22% 0%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 60%);
+}
+.appicon.gi svg { position: relative; filter: drop-shadow(0 1px 0.5px color-mix(in srgb, var(--c) 55%, rgba(0, 0, 0, .45))) drop-shadow(0 0 6px rgba(255, 255, 255, .25)); }
+.appicon.gi svg g { stroke: #fff; stroke-width: 2.25; }
 .appicon.big { width: 92px; height: 92px; box-shadow: 0 10px 24px -8px rgba(60, 40, 20, .35); }
 
 /* ---------- home ---------- */

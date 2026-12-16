@@ -7,7 +7,7 @@
 
 export const GRID = 22; // must match --grid in styles.css
 export const MAG = 1.6; // must match --mag in styles.css
-const SELECTOR = '.glass, .send, .primary, .ghost, .pill, .icon, .text-btn, .seg button.on, #sheetClose';
+const SELECTOR = '.glass, .send, .primary, .ghost, .pill, .icon, .text-btn, .seg button.on, #sheetClose, .appicon.gi';
 
 // The element whose background carries the dots under `el`, and where that
 // background's origin is on screen right now.

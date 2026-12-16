@@ -23,7 +23,7 @@ Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on
 | `sw.js` | Offline cache for the builder and the runner. |
 | `vendor/anthropic.js` | `@anthropic-ai/sdk` 1.21.0, bundled with esbuild for the browser. It loads only when you generate. |
 | `js/backup.js` | Keeps data safe without an account. It asks for persistent storage, makes whole-builder backup files (apps, versions and data) and per-app backups, and merges restores. |
-| `js/starters.js` | Three hand-written starter apps (Water, Tip Split, Today). |
+| `js/starters.js` | Nine hand-written starter apps (Water, Tip Split, Today, Habits, Countdown, Focus, Spending, Tally, Notes). |
 
 ## How the pieces fit
 

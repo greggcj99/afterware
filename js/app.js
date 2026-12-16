@@ -279,7 +279,16 @@ $('#nudgeBtn').onclick = backupNow;
 /* ---------- editor ---------- */
 
 const codeEl = $('#code');
-const frame = $('#frame');
+let frame = $('#frame');
+// A fresh iframe for every run: reusing one across quick app switches can leave it blank.
+function freshFrame() {
+  const f = document.createElement('iframe');
+  f.id = 'frame';
+  f.title = 'App preview';
+  frame.replaceWith(f);
+  frame = f;
+  return f;
+}
 const consoleEl = $('#console');
 let errors = 0;
 
@@ -312,8 +321,8 @@ $('#reloadBtn').onclick = () => runPreview();
 async function runPreview() {
   if (!current || !host) return;
   clearConsole();
+  freshFrame();
   if (!current.code.trim()) {
-    frame.removeAttribute('sandbox');
     frame.srcdoc = '<body style="font:15px system-ui;color:#999;display:grid;place-items:center;height:90vh;margin:0">Writing your app…</body>';
     return;
   }
@@ -355,17 +364,21 @@ async function openEditor(id) {
 
 async function leaveEditor() {
   if (!current) return;
+  // Tear down synchronously first, so a fast tap into another app can't be undone
+  // by this function finishing later.
+  const leaving = current;
   clearTimeout(saveTimer);
-  const app = await getApp(current.id);
-  if (app && !job && app.versions.at(-1)?.code !== current.code) {
-    app.code = current.code;
-    addVersion(app, 'Edited by hand');
-    await putApp(app);
-  }
+  clearTimeout(runTimer);
   host?.dispose();
   host = null;
   current = null;
-  frame.srcdoc = '';
+  freshFrame();
+  const app = await getApp(leaving.id);
+  if (app && job?.appId !== leaving.id && app.versions.at(-1)?.code !== leaving.code) {
+    app.code = leaving.code;
+    addVersion(app, 'Edited by hand');
+    await putApp(app);
+  }
 }
 
 codeEl.addEventListener('input', () => {

@@ -73,9 +73,10 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: v
 .tile.making .appicon { animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .5; transform: scale(.96); } }
 .empty { color: var(--mute); padding: 0 20px; margin: 0; font-size: 15px; }
-.starters { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; }
-.starter { flex: none; width: 200px; text-align: left; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; gap: 12px; align-items: center; }
-.starter .appicon { width: 44px; height: 44px; font-size: 24px; }
+.starters { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 0 16px; }
+.starter { min-width: 0; text-align: left; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; gap: 12px; align-items: center; }
+.starter .appicon { width: 40px; height: 40px; font-size: 22px; }
+.starter { padding: 12px; gap: 10px; }
 .starter b { display: block; font-size: 15px; }
 .starter small { color: var(--mute); font-size: 13px; line-height: 1.3; display: block; }
 .filebtn { margin: 0 16px; cursor: pointer; }

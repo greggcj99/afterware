@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Afterware app</title>
-<meta name="theme-color" content="#0d0d0e">
+<meta name="theme-color" content="#f3efe5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,38 +12,41 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" id="touchIcon">
 <link rel="icon" href="icons/icon-192.png" id="favicon">
 <style>
-  :root { color-scheme: light; }
-  html, body { margin: 0; height: 100%; background: #0d0d0e; overflow: hidden; }
-  #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  /* Same paper as the builder: dotted stock, card-stock pieces, ink actions. */
+  :root { color-scheme: light; --paper: #f3efe5; --card: #fbf9f4; --ink: #23201b; --ink-2: rgba(35,32,27,.58); --rule: rgba(35,32,27,.13); --edge: rgba(35,32,27,.16);
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif; --sans: -apple-system, system-ui, sans-serif;
+    --lift: 0 0 0 .5px var(--edge), 0 1px 0 rgba(60,40,20,.06), 0 10px 24px -14px rgba(60,40,20,.4); }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font: 16px/1.45 var(--sans);
+    background: var(--paper) radial-gradient(circle, rgba(35,32,27,.2) 1px, transparent 1.3px) 0 0 / 22px 22px; }
+  #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--paper); }
   [hidden] { display: none !important; }
-  #hint { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); background: rgba(20,20,22,.94); color: #f2efe8;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 20px; padding: 14px 14px 14px 16px; display: flex; gap: 12px; align-items: center;
-    font: 14px/1.35 system-ui, -apple-system, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.4); z-index: 2; }
-  #hint img { width: 44px; height: 44px; border-radius: 11px; flex: none; }
-  #hint b { display: block; font-size: 15px; }
-  #hint span { color: #a9a59d; }
-  #hint .x { background: none; border: 0; color: #a9a59d; font-size: 18px; padding: 6px; }
-  #hint a { color: #ff7a52; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  #hint { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); background: var(--card); color: var(--ink);
+    border-radius: 6px; padding: 14px 14px 14px 16px; display: flex; gap: 12px; align-items: center; font: 14px/1.35 var(--sans); box-shadow: var(--lift); z-index: 2; }
+  #hint img { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+  #hint b { display: block; font: 600 16px var(--serif); }
+  #hint span { color: var(--ink-2); }
+  #hint .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 6px; }
+  #hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; white-space: nowrap; }
   #hint .t { flex: 1; min-width: 0; }
-  #launcher { color: #f2efe8; font: 16px/1.45 system-ui, -apple-system, sans-serif; padding: calc(env(safe-area-inset-top) + 40px) 24px 40px; max-width: 520px; margin: 0 auto; height: 100%; overflow: auto; box-sizing: border-box; }
-  #launcher h1 { font-size: 34px; letter-spacing: -.03em; line-height: 1.05; margin: 8px 0 12px; }
-  #launcher p { color: #8f8b83; }
-  #launcher .k { color: #ff5b2e; font-size: 13px; }
-  #launcher label, #launcher a.b { display: inline-flex; align-items: center; justify-content: center; background: #ff5b2e; color: #160803; font-weight: 650; border-radius: 14px; padding: 14px 18px; margin-top: 10px; text-decoration: none; cursor: pointer; }
-  #launcher a.b2 { background: #212124; color: #f2efe8; margin-left: 8px; }
-  #launcher ul { list-style: none; padding: 0; margin: 24px 0 0; }
-  #launcher li a { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: inherit; text-decoration: none; border-bottom: 1px solid #2a2a2d; }
-  #launcher li img { width: 40px; height: 40px; border-radius: 10px; }
-  #err { color: #ff6b6b; }
-  #tip { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%); background: rgba(20,20,22,.92); color: #f2efe8;
-    font: 600 14px system-ui, -apple-system, sans-serif; padding: 10px 16px; border-radius: 999px; z-index: 3; white-space: nowrap; }
-  #menu { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 4; display: flex; align-items: flex-end; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
-  #menu .card { width: 100%; max-width: 520px; margin: 0 auto; background: #161618; color: #f2efe8; border-radius: 24px 24px 0 0; padding: 18px 20px calc(env(safe-area-inset-bottom) + 20px); box-sizing: border-box; }
-  #menu .mh { display: flex; align-items: center; } #menu .mh b { flex: 1; font-size: 18px; }
-  #menu .x { background: none; border: 0; color: #a9a59d; font-size: 18px; padding: 6px; }
-  #menu p { color: #8f8b83; font-size: 14px; margin: 6px 0 14px; } #menu .small { font-size: 13px; margin-top: 14px; }
-  #menu .mb { display: flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 14px; margin-top: 8px; background: #212124; color: #f2efe8; border: 0; font: 600 16px system-ui, -apple-system, sans-serif; text-decoration: none; cursor: pointer; width: 100%; }
-  #menu .mb.primary { background: #ff5b2e; color: #160803; }
+  #launcher { padding: calc(env(safe-area-inset-top) + 40px) 24px 40px; max-width: 520px; margin: 0 auto; height: 100%; overflow: auto; box-sizing: border-box; }
+  #launcher h1 { font: 600 34px/1.1 var(--serif); margin: 8px 0 12px; }
+  #launcher p { color: var(--ink-2); }
+  #launcher .k { color: var(--ink-2); font: italic 15px var(--serif); }
+  #launcher label, #launcher a.b { display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font-weight: 600; border-radius: 6px; padding: 14px 18px; margin-top: 10px; text-decoration: none; cursor: pointer; }
+  #launcher a.b2 { background: var(--card); color: var(--ink); box-shadow: var(--lift); margin-left: 8px; }
+  #launcher ul { list-style: none; padding: 0; margin: 24px 0 0; border-top: .5px solid var(--rule); }
+  #launcher li a { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: inherit; text-decoration: none; border-bottom: .5px solid var(--rule); font: 600 17px var(--serif); }
+  #launcher li img { width: 40px; height: 40px; border-radius: 9px; }
+  #err { color: #c8322b; }
+  #tip { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%); background: var(--ink); color: var(--paper);
+    font: 600 14px var(--sans); padding: 10px 16px; border-radius: 3px; z-index: 3; white-space: nowrap; }
+  #menu { position: fixed; inset: 0; background: rgba(30,22,12,.22); z-index: 4; display: flex; align-items: flex-end; font: 16px/1.4 var(--sans); }
+  #menu .card { width: 100%; max-width: 520px; margin: 0 auto; background: var(--card); color: var(--ink); border-radius: 8px 8px 0 0; padding: 18px 20px calc(env(safe-area-inset-bottom) + 20px); box-sizing: border-box; box-shadow: var(--lift); }
+  #menu .mh { display: flex; align-items: center; } #menu .mh b { flex: 1; font: 600 20px var(--serif); }
+  #menu .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 6px; }
+  #menu p { color: var(--ink-2); font-size: 14px; margin: 6px 0 14px; } #menu .small { font: italic 14px var(--serif); margin-top: 14px; }
+  #menu .mb { display: flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 6px; margin-top: 8px; background: var(--card); color: var(--ink); border: 0; box-shadow: 0 0 0 .5px var(--edge), 0 2px 5px -3px rgba(60,40,20,.22); font: 600 16px var(--sans); text-decoration: none; cursor: pointer; width: 100%; }
+  #menu .mb.primary { background: var(--ink); color: var(--paper); box-shadow: none; }
 </style>
 </head>
 <body>

@@ -10,11 +10,12 @@ html{background:var(--bg)}
 body{background:var(--bg) radial-gradient(circle,var(--dot) 1px,transparent 1.3px) 0 0/22px 22px;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 h1{font:600 32px/1.1 var(--serif);margin:0 0 6px;letter-spacing:-.01em}
 .mute{color:var(--mute)}
-button{font:inherit;border:0;border-radius:999px;padding:13px 18px;background:var(--card);color:var(--fg);min-height:48px;box-shadow:0 0 0 .5px var(--rule),0 3px 8px -4px rgba(60,40,20,.25)}
-button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -4px rgba(60,40,20,.4)}
-input{font:inherit;font-size:17px;width:100%;padding:13px 14px;border-radius:12px 12px 3px 3px;border:0;border-bottom:1px solid var(--rule);background:var(--card);color:var(--fg);outline:none}
+button{font:inherit;border:0;border-radius:6px;padding:13px 18px;background:var(--card);color:var(--fg);min-height:48px;box-shadow:0 0 0 .5px rgba(35,32,27,.16),0 1px 0 rgba(60,40,20,.06),0 2px 5px -3px rgba(60,40,20,.22)}
+button:active{transform:translateY(1px);box-shadow:0 0 0 .5px rgba(35,32,27,.16)}
+button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 1px 0 rgba(60,40,20,.1),0 3px 6px -3px rgba(40,25,10,.4)}
+input{font:inherit;font-size:17px;width:100%;padding:13px 14px;border-radius:4px 4px 0 0;border:0;border-bottom:1px solid var(--rule);background:var(--card);color:var(--fg);outline:none}
 input:focus{border-bottom-color:var(--accent)}
-.card{background:var(--card);border-radius:16px;box-shadow:0 0 0 .5px var(--rule),0 3px 10px -8px rgba(60,40,20,.35)}
+.card{background:var(--card);border-radius:6px;box-shadow:0 0 0 .5px rgba(35,32,27,.16),0 1px 0 rgba(60,40,20,.06),0 2px 6px -4px rgba(60,40,20,.25)}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .item{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
 .item .t{flex:1;min-width:0}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);font-size:14px}
@@ -100,7 +101,7 @@ f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (v) { 
 render();`);
 
 const didI = doc({ name: 'Did I?', icon: 'lock', color: '#6550e8' }, '#6550e8', `
-.big{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:18px;min-height:76px}
+.big{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:6px;min-height:76px}
 .big .t{flex:1}.big b{display:block;font-size:19px}.big small{color:var(--mute);font-size:14px}
 .big .mark{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule);display:grid;place-items:center;flex:none}
 .big.yes{background:color-mix(in srgb,var(--accent) 12%,var(--card))}

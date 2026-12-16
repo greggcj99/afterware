@@ -17,7 +17,7 @@ async function brand(app) {
   $('#appTitle').content = app.name;
   $('#touchIcon').href = icon;
   $('#favicon').href = icon;
-  document.querySelector('meta[name="theme-color"]').content = app.color;
+  document.querySelector('meta[name="theme-color"]').content = '#f3efe5';
   // A per-app manifest, so Add to Home Screen uses this app's name, icon and URL.
   const manifest = {
     name: app.name,

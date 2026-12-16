@@ -4,7 +4,6 @@ import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile, build
 import { generate, settings, MODELS, friendlyError } from './ai.js';
 import { STARTERS, CATEGORIES, BLANK } from './starters.js';
 import * as backup from './backup.js';
-import { startLenses, refreshLenses } from './lens.js';
 import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
@@ -174,17 +173,15 @@ function templateCard(s) {
     <span class="tcard-meta">${iconHTML(s, 'sm')}<span><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span></span>
   </button>`;
 }
+// Nine small previews are cheap, and loading them all at once avoids blank cards
+// when the shelf is scrolled while hidden. They are staggered so the page stays quick.
 function lazyPreviews(root) {
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      const f = e.target;
-      f.style.setProperty('--s', (f.parentElement.clientWidth / 390).toFixed(4));
+  root.querySelectorAll('iframe[data-key]').forEach((f, i) => {
+    setTimeout(() => {
+      f.style.setProperty('--s', ((f.parentElement.clientWidth || 158) / 390).toFixed(4));
       f.srcdoc = previewDoc(STARTERS.find((x) => x.key === f.dataset.key));
-      io.unobserve(f);
-    }
-  }, { root: root.classList.contains('shelf') ? root : null, rootMargin: '200px' });
-  root.querySelectorAll('iframe[data-key]').forEach((f) => io.observe(f));
+    }, 60 * i);
+  });
 }
 
 let tplCat = 'all';
@@ -209,7 +206,6 @@ async function showTemplates(key) {
     if (b) location.hash = '#/templates/' + b.dataset.key;
   };
   lazyPreviews($('#tplGrid'));
-  refreshLenses();
 }
 
 async function showViewer(key) {
@@ -232,7 +228,6 @@ async function showViewer(key) {
   $('#vPrev').onclick = () => go(-1);
   $('#vNext').onclick = () => go(1);
   viewerGo = go;
-  refreshLenses();
 }
 // Swipe left or right anywhere outside the running app to move between templates.
 let viewerGo = null;
@@ -822,7 +817,6 @@ async function dedupeStarters() {
 }
 
 renderStarters();
-startLenses();
 cleanUp().then(route);
 listByPrefix('app:').then((a) => a.length && backup.protectStorage());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

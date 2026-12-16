@@ -4,6 +4,7 @@ import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile } from
 import { generate, settings, MODELS, friendlyError } from './ai.js';
 import { STARTERS, BLANK } from './starters.js';
 import * as backup from './backup.js';
+import { startLenses } from './lens.js';
 import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
@@ -204,7 +205,7 @@ function openSettings(why) {
     <h4 class="sub">Keeping your apps safe</h4>
     <p id="sStore">Checking storage…</p>
     <p>Last backup: <b>${backup.ago(backup.lastBackup())}</b>. A backup is one file with every app, its versions and its data. Keep it in Files or iCloud Drive.</p>
-    <div class="row"><button class="primary" id="sBackup">Back up everything</button>
+    <div class="row"><button class="primary" id="sBackup">Back up all</button>
     <label class="ghost" style="justify-content:center">Restore<input type="file" id="sRestore" accept=".json,application/json" hidden></label></div>
     <p class="note" style="margin-top:14px">Apps on your Home Screen keep their own data. To back that up, open the app, hold two fingers on the screen, and choose “Back up this app”.</p>
   `);
@@ -661,6 +662,7 @@ async function cleanUp() {
 }
 
 renderStarters();
+startLenses();
 cleanUp().then(route);
 listByPrefix('app:').then((a) => a.length && backup.protectStorage());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -16,7 +16,7 @@ Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on
 
 | File | Job |
 |---|---|
-| `index.html`, `js/app.js`, `styles.css` | The builder, styled after native iOS (large title, Home Screen-style app grid, grouped lists, bottom composer). It has your apps, templates, a code editor, a live preview, versions, and menus for sharing, files and installing. |
+| `index.html`, `js/app.js`, `styles.css` | The builder. It uses a paper look (warm stock, dot grid, grain, serif headings, ruled lists), and its glass buttons magnify the paper under them (`js/lens.js`). It has your apps, templates, a code editor, a live preview, versions, and menus for sharing, files and installing. |
 | `js/ai.js` | Prompt-to-app. It calls the Claude API from the browser using your own key (Settings). The key is kept only in this browser's localStorage. Default model is `claude-opus-5-5` at medium effort. It uses server-side refusal fallbacks. |
 | `js/runtime.js` | Runs apps in a sandboxed iframe, with a localStorage shim saved to IndexedDB, a widget API, share-link packing and app files. |
 | `run.html`, `js/run.js` | The runner and launcher. `run.html#a=<packed app>` *is* the app: you add that page to your Home Screen. Without a hash it is a launcher that imports an app file from the Files app. |

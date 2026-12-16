@@ -1,16 +1,18 @@
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 
 const base = `
-:root{color-scheme:light dark;--bg:#f6f4ef;--fg:#141414;--mute:#8a877f;--card:#fff;--accent:ACCENT}
-@media (prefers-color-scheme:dark){:root{--bg:#0f0f10;--fg:#f2efe8;--mute:#8d8a83;--card:#1b1b1d}}
+:root{color-scheme:light dark;--bg:#f3efe5;--fg:#23201b;--mute:rgba(35,32,27,.58);--card:#faf7f0;--rule:rgba(35,32,27,.13);--dot:rgba(35,32,27,.18);--accent:ACCENT;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1b18;--fg:#ece5d6;--mute:rgba(236,229,214,.6);--card:#26241f;--rule:rgba(236,229,214,.12);--dot:rgba(236,229,214,.12)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,-apple-system,sans-serif}
-body{padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px)}
-h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+html,body{margin:0;min-height:100%;color:var(--fg);font:17px/1.4 -apple-system,system-ui,sans-serif}
+html{background:var(--bg)}
+body{background:var(--bg) radial-gradient(circle,var(--dot) 1px,transparent 1.3px) 0 0/22px 22px;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+h1{font:600 32px/1.1 var(--serif);margin:0 0 6px;letter-spacing:-.01em}
 .mute{color:var(--mute)}
-button{font:inherit;border:0;border-radius:14px;padding:14px 18px;background:var(--card);color:var(--fg);min-height:48px}
-button.primary{background:var(--accent);color:#fff;font-weight:600}
-input{font:inherit;font-size:17px;width:100%;padding:14px;border-radius:14px;border:0;background:var(--card);color:var(--fg)}
+button{font:inherit;border:0;border-radius:999px;padding:13px 18px;background:var(--card);color:var(--fg);min-height:48px;box-shadow:0 0 0 .5px var(--rule),0 3px 8px -4px rgba(60,40,20,.25)}
+button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -4px rgba(60,40,20,.4)}
+input{font:inherit;font-size:17px;width:100%;padding:13px 14px;border-radius:12px 12px 3px 3px;border:0;border-bottom:1px solid var(--rule);background:var(--card);color:var(--fg);outline:none}
+input:focus{border-bottom-color:var(--accent)}
 `;
 
 const water = `<!-- afterware {"name":"Water","icon":"droplet","color":"#2f6fe4"} -->

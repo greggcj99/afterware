@@ -1,4 +1,6 @@
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
+// They are deliberately small, personal tools that no app store sells on their own:
+// the point of Afterware is making the oddly specific thing you actually need.
 
 const base = `
 :root{color-scheme:light;--bg:#f3efe5;--fg:#23201b;--mute:rgba(35,32,27,.58);--card:#faf7f0;--rule:rgba(35,32,27,.13);--dot:rgba(35,32,27,.18);--accent:ACCENT;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
@@ -12,118 +14,14 @@ button{font:inherit;border:0;border-radius:999px;padding:13px 18px;background:va
 button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -4px rgba(60,40,20,.4)}
 input{font:inherit;font-size:17px;width:100%;padding:13px 14px;border-radius:12px 12px 3px 3px;border:0;border-bottom:1px solid var(--rule);background:var(--card);color:var(--fg);outline:none}
 input:focus{border-bottom-color:var(--accent)}
+.card{background:var(--card);border-radius:16px;box-shadow:0 0 0 .5px var(--rule),0 3px 10px -8px rgba(60,40,20,.35)}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
+.item .t{flex:1;min-width:0}.item .t b{display:block;font-weight:600}.item .t small{color:var(--mute);font-size:14px}
+.add{display:flex;gap:8px;margin-top:18px}.add input{flex:1}
+.empty{color:var(--mute);text-align:center;margin:40px 0;font-family:var(--serif);font-style:italic}
+.x{background:none;box-shadow:none;color:var(--mute);min-height:40px;padding:8px 10px}
 `;
-
-const water = `<!-- afterware {"name":"Water","icon":"droplet","color":"#2f6fe4"} -->
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Water</title>
-<style>${base.replace('ACCENT', '#2f7cf6')}
-main{display:flex;flex-direction:column;align-items:center;gap:28px;margin-top:6vh}
-.ring{--p:0;width:240px;height:240px;border-radius:50%;display:grid;place-items:center;
-background:conic-gradient(var(--accent) calc(var(--p)*1turn),var(--card) 0)}
-.ring>div{width:200px;height:200px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
-.big{font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1}
-.row{display:flex;gap:12px}
-</style></head>
-<body><h1>Water</h1><div class="mute" id="date"></div>
-<main>
-  <div class="ring" id="ring"><div><div><div class="big" id="count">0</div><div class="mute">of <span id="goal">8</span> glasses</div></div></div></div>
-  <div class="row"><button id="minus" aria-label="Remove a glass">−</button><button class="primary" id="plus">+ Glass</button></div>
-  <button id="goalBtn" class="mute">Change daily goal</button>
-</main>
-<script>
-const today = new Date().toISOString().slice(0,10);
-const s = JSON.parse(localStorage.getItem('water') || '{}');
-if (s.day !== today) { s.day = today; s.count = 0; }
-s.goal = s.goal || 8;
-function render(){
-  localStorage.setItem('water', JSON.stringify(s));
-  count.textContent = s.count; goal.textContent = s.goal;
-  ring.style.setProperty('--p', Math.min(1, s.count / s.goal));
-  date.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
-  window.afterware && afterware.widget.set({template:'stat',title:'Water',value:s.count+' / '+s.goal,progress:Math.min(1,s.count/s.goal)});
-}
-plus.onclick = () => { s.count++; render(); };
-minus.onclick = () => { s.count = Math.max(0, s.count-1); render(); };
-goalBtn.onclick = () => { const g = parseInt(prompt('Glasses per day', s.goal)); if (g > 0) { s.goal = g; render(); } };
-render();
-</script></body></html>`;
-
-const tips = `<!-- afterware {"name":"Tip Split","icon":"receipt","color":"#178a4e"} -->
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tip Split</title>
-<style>${base.replace('ACCENT', '#1f9d6b')}
-label{display:block;margin:22px 0 8px;color:var(--mute);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
-.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.on{background:var(--accent);color:#fff}
-.step{display:flex;align-items:center;gap:12px}.step b{font-size:28px;min-width:40px;text-align:center}
-.out{margin-top:28px;padding:22px;border-radius:20px;background:var(--card)}
-.out .big{font-size:48px;font-weight:700;letter-spacing:-.03em}
-</style></head>
-<body><h1>Tip Split</h1>
-<label for="bill">Bill</label><input id="bill" inputmode="decimal" placeholder="0.00">
-<label>Tip</label><div class="seg" id="tips"></div>
-<label>People</label><div class="step"><button id="less">−</button><b id="ppl">2</b><button id="more">+</button></div>
-<div class="out"><div class="mute">Each person pays</div><div class="big" id="each">0.00</div><div class="mute" id="detail"></div></div>
-<script>
-const st = Object.assign({tip:18, people:2}, JSON.parse(localStorage.getItem('tipsplit')||'{}'));
-const fmt = n => n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-[15,18,20,25].forEach(p => { const b = document.createElement('button'); b.textContent = p+'%'; b.onclick = () => { st.tip = p; calc(); }; b.dataset.p = p; tips.append(b); });
-function calc(){
-  localStorage.setItem('tipsplit', JSON.stringify({tip:st.tip, people:st.people}));
-  [...tips.children].forEach(b => b.classList.toggle('on', +b.dataset.p === st.tip));
-  ppl.textContent = st.people;
-  const bill = parseFloat(bill_.value.replace(',','.')) || 0, tip = bill * st.tip / 100;
-  each.textContent = fmt((bill + tip) / st.people);
-  detail.textContent = 'Tip ' + fmt(tip) + ' · Total ' + fmt(bill + tip);
-}
-const bill_ = document.getElementById('bill');
-bill_.oninput = calc;
-less.onclick = () => { st.people = Math.max(1, st.people-1); calc(); };
-more.onclick = () => { st.people++; calc(); };
-calc();
-</script></body></html>`;
-
-const today = `<!-- afterware {"name":"Today","icon":"list-checks","color":"#e4532c"} -->
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Today</title>
-<style>${base.replace('ACCENT', '#ff5b2e')}
-form{display:flex;gap:8px;margin:20px 0}form input{flex:1}
-ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
-li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--card)}
-li.done span{text-decoration:line-through;color:var(--mute)}
-li span{flex:1}li .x{background:none;padding:6px 10px;min-height:0;color:var(--mute)}
-.box{width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
-li.done .box{background:var(--accent)}
-</style></head>
-<body><h1>Today</h1><div class="mute" id="left"></div>
-<form id="f"><input id="t" placeholder="Add something" autocomplete="off"><button class="primary">Add</button></form>
-<ul id="list"></ul>
-<script>
-let items = JSON.parse(localStorage.getItem('today') || '[]');
-function save(){ localStorage.setItem('today', JSON.stringify(items)); render(); }
-function render(){
-  list.innerHTML = '';
-  items.forEach((it, i) => {
-    const li = document.createElement('li'); if (it.done) li.className = 'done';
-    li.innerHTML = '<div class="box">'+(it.done?'✓':'')+'</div><span></span><button class="x" aria-label="Delete">✕</button>';
-    li.querySelector('span').textContent = it.text;
-    li.querySelector('.box').onclick = li.querySelector('span').onclick = () => { it.done = !it.done; save(); };
-    li.querySelector('.x').onclick = () => { items.splice(i,1); save(); };
-    list.append(li);
-  });
-  const open = items.filter(i => !i.done);
-  left.textContent = items.length ? open.length + ' left' : 'Nothing yet';
-  window.afterware && afterware.widget.set({template:'list',title:'Today',items:open.slice(0,4).map(i=>i.text)});
-}
-f.onsubmit = e => { e.preventDefault(); const v = t.value.trim(); if (v) { items.push({text:v, done:false}); t.value=''; save(); } };
-render();
-</script></body></html>`;
 
 const blank = `<!-- afterware {"name":"New App","icon":"sparkles","color":"#3f3f46"} -->
 <!doctype html>
@@ -158,234 +56,329 @@ ${js}
 </script></body></html>`;
 }
 
-const countdown = doc({ name: 'Countdown', icon: 'hourglass', color: '#a63fc9' }, '#d946ef', `
-.list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-.ev{padding:18px;border-radius:18px;background:var(--card);display:flex;align-items:center;gap:14px}
-.ev .d{font-size:40px;font-weight:700;letter-spacing:-.03em;min-width:72px;text-align:center;line-height:1}
-.ev .d small{display:block;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0}
-.ev .t{flex:1}.ev .t b{display:block}.ev .x{background:none;min-height:0;padding:6px 10px;color:var(--mute)}
-form{display:grid;grid-template-columns:1fr;gap:8px;margin-top:20px}
-input[type=date]{min-height:50px}`,
-`<h1>Countdown</h1><div class="mute">Days until the things you're waiting for</div>
+
+const lastTime = doc({ name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e' }, '#0f8a7e', `
+.age{font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
+.age b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1}
+.age small{color:var(--mute);font-size:12px}
+.late .age b{color:#c2410c}`,
+`<h1>Last Time</h1><div class="mute">When did I last… Tap “Done” when you do it again.</div>
 <div class="list" id="list"></div>
-<form id="f"><input id="newName" placeholder="What's happening?" autocomplete="off" required><input id="date" type="date" required><button class="primary">Add</button></form>`,
-`let evs = JSON.parse(localStorage.getItem('countdown') || '[]');
-const DAY = 864e5;
-const daysTo = d => Math.ceil((new Date(d + 'T00:00') - new Date(new Date().toDateString())) / DAY);
-function save(){ localStorage.setItem('countdown', JSON.stringify(evs)); render(); }
-function render(){
-  evs.sort((a,b) => a.date.localeCompare(b.date));
-  list.innerHTML = '';
-  evs.forEach((e,i) => {
-    const n = daysTo(e.date), el = document.createElement('div'); el.className = 'ev';
-    el.innerHTML = '<div class="d"></div><div class="t"><b></b><span class="mute"></span></div><button class="x" aria-label="Delete">✕</button>';
-    el.querySelector('.d').innerHTML = n === 0 ? 'Today' : Math.abs(n) + '<small>' + (n > 0 ? (n === 1 ? 'day' : 'days') : 'days ago') + '</small>';
-    el.querySelector('b').textContent = e.name;
-    el.querySelector('span').textContent = new Date(e.date + 'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric',year:'numeric'});
-    el.querySelector('.x').onclick = () => { evs.splice(i,1); save(); };
-    list.append(el);
-  });
-  const next = evs.find(e => daysTo(e.date) >= 0);
-  window.afterware && afterware.widget.set(next ? {template:'stat',title:next.name,value:daysTo(next.date) === 0 ? 'Today' : daysTo(next.date) + ' days'} : {template:'stat',title:'Countdown',value:'—'});
-}
-f.onsubmit = e => { e.preventDefault(); evs.push({name:newName.value.trim(), date:date.value}); newName.value=''; date.value=''; save(); };
-render();`);
-
-const habits = doc({ name: 'Habits', icon: 'flame', color: '#b45309' }, '#f97316', `
-.h{padding:14px 16px;border-radius:18px;background:var(--card);margin-top:10px}
-.h .top{display:flex;align-items:center;gap:10px}.h .top b{flex:1;font-size:18px}
-.h .streak{color:var(--accent);font-weight:700}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
-.days button{min-height:40px;padding:0;border-radius:12px;background:var(--bg);font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.days button.on{background:var(--accent);color:#fff}
-.days button.today{outline:2px solid var(--accent);outline-offset:-2px}
-.days button b{font-size:15px}
-.del{background:none;min-height:0;padding:4px 8px;color:var(--mute)}
-form{display:flex;gap:8px;margin-top:20px}form input{flex:1}`,
-`<h1>Habits</h1><div class="mute" id="sum"></div>
-<div id="list"></div>
-<form id="f"><input id="newName" placeholder="New habit" autocomplete="off"><button class="primary">Add</button></form>`,
-`let hs = JSON.parse(localStorage.getItem('habits') || 'null') || [{name:'Read', done:[]},{name:'Walk', done:[]}];
-const key = d => d.toISOString().slice(0,10);
-const day = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return d; };
-function streak(h){ let n = 0, i = h.done.includes(key(day(0))) ? 0 : 1; while (h.done.includes(key(day(i)))) { n++; i++; } return n; }
-function save(){ localStorage.setItem('habits', JSON.stringify(hs)); render(); }
+<form class="add" id="f"><input id="what" placeholder="Water the plants" autocomplete="off"><button class="primary">Add</button></form>`,
+`const DAY = 864e5;
+let items = JSON.parse(localStorage.getItem('lasttime') || 'null') || [
+  { name: 'Changed the sheets', at: Date.now() - 9 * DAY, every: 7 },
+  { name: 'Called Grandma', at: Date.now() - 4 * DAY, every: 14 },
+  { name: 'Cleaned the coffee machine', at: Date.now() - 31 * DAY, every: 30 },
+];
+function save(){ localStorage.setItem('lasttime', JSON.stringify(items)); render(); }
 function render(){
   list.innerHTML = '';
-  hs.forEach((h,hi) => {
-    const el = document.createElement('div'); el.className = 'h';
-    el.innerHTML = '<div class="top"><b></b><span class="streak"></span><button class="del" aria-label="Delete">✕</button></div><div class="days"></div>';
-    el.querySelector('b').textContent = h.name;
-    const s = streak(h); el.querySelector('.streak').textContent = s ? '🔥 ' + s : '';
-    el.querySelector('.del').onclick = () => { if (confirm('Delete ' + h.name + '?')) { hs.splice(hi,1); save(); } };
-    for (let i = 6; i >= 0; i--) {
-      const d = day(i), k = key(d), b = document.createElement('button');
-      b.innerHTML = d.toLocaleDateString(undefined,{weekday:'narrow'}) + '<b>' + d.getDate() + '</b>';
-      if (h.done.includes(k)) b.classList.add('on'); if (i === 0) b.classList.add('today');
-      b.onclick = () => { h.done = h.done.includes(k) ? h.done.filter(x => x !== k) : [...h.done, k]; save(); };
-      el.querySelector('.days').append(b);
-    }
+  items.sort((a, b) => (b.every ? (Date.now() - b.at) / (b.every * DAY) : 0) - (a.every ? (Date.now() - a.at) / (a.every * DAY) : 0));
+  items.forEach((it) => {
+    const days = Math.floor((Date.now() - it.at) / DAY);
+    const el = document.createElement('div');
+    el.className = 'card item' + (it.every && days >= it.every ? ' late' : '');
+    el.innerHTML = '<div class="t"><b></b><small></small></div><div class="age"><b></b><small></small></div><button class="primary">Done</button>';
+    el.querySelector('.t b').textContent = it.name;
+    el.querySelector('.t small').textContent = it.every ? 'Every ' + it.every + ' days' : 'Tap to set how often';
+    el.querySelector('.age b').textContent = days === 0 ? 'Today' : days;
+    el.querySelector('.age small').textContent = days === 0 ? '' : days === 1 ? 'day ago' : 'days ago';
+    el.querySelector('button').onclick = () => { it.at = Date.now(); save(); };
+    el.querySelector('.t').onclick = () => {
+      const v = prompt('How often, in days? Leave empty for no reminder. Type “delete” to remove.', it.every || '');
+      if (v === null) return;
+      if (v.trim().toLowerCase() === 'delete') items = items.filter((x) => x !== it);
+      else it.every = parseInt(v) > 0 ? parseInt(v) : 0;
+      save();
+    };
     list.append(el);
   });
-  const today = hs.filter(h => h.done.includes(key(day(0)))).length;
-  sum.textContent = today + ' of ' + hs.length + ' done today';
-  window.afterware && afterware.widget.set({template:'stat',title:'Habits today',value:today + ' / ' + hs.length,progress:hs.length ? today/hs.length : 0});
+  if (!items.length) list.innerHTML = '<p class="empty">Add the things you always forget.</p>';
 }
-f.onsubmit = e => { e.preventDefault(); const v = newName.value.trim(); if (v) { hs.push({name:v, done:[]}); newName.value=''; save(); } };
+f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (v) { items.push({ name: v, at: Date.now(), every: 0 }); what.value = ''; save(); } };
 render();`);
 
-const tally = doc({ name: 'Tally', icon: 'hash', color: '#0e7490' }, '#0ea5a4', `
-.c{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:18px;background:var(--card);margin-top:10px}
-.c .n{flex:1}.c .n b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.1}
-.c button{width:56px;height:56px;padding:0;font-size:26px;border-radius:16px;background:var(--bg)}
-.c button.plus{background:var(--accent);color:#fff}
-.c .name{color:var(--mute)}
-form{display:flex;gap:8px;margin-top:20px}form input{flex:1}`,
-`<h1>Tally</h1><div class="mute">Count anything. Hold a counter's name to reset it.</div>
-<div id="list"></div>
-<form id="f"><input id="newName" placeholder="New counter" autocomplete="off"><button class="primary">Add</button></form>`,
-`let cs = JSON.parse(localStorage.getItem('tally') || 'null') || [{name:'Coffees', n:0}];
-function save(){ localStorage.setItem('tally', JSON.stringify(cs)); render(); }
+const didI = doc({ name: 'Did I?', icon: 'lock', color: '#6550e8' }, '#6550e8', `
+.big{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:18px;min-height:76px}
+.big .t{flex:1}.big b{display:block;font-size:19px}.big small{color:var(--mute);font-size:14px}
+.big .mark{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule);display:grid;place-items:center;flex:none}
+.big.yes{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.big.yes .mark{background:var(--accent);box-shadow:none;color:#fff}
+.big.yes .mark::after{content:"✓";font-weight:700}`,
+`<h1>Did I?</h1><div class="mute">For the things you second-guess. Resets every morning at 4.</div>
+<div class="list" id="list"></div>
+<form class="add" id="f"><input id="what" placeholder="Take my vitamins" autocomplete="off"><button class="primary">Add</button></form>`,
+`const s = JSON.parse(localStorage.getItem('didi') || 'null') || { items: ['Lock the front door', 'Take my meds', 'Feed the cat', 'Turn off the hair straightener'], done: {} };
+const dayOf = (t) => { const d = new Date(t - 4 * 36e5); return d.toDateString(); };
+function save(){ localStorage.setItem('didi', JSON.stringify(s)); render(); }
 function render(){
   list.innerHTML = '';
-  cs.forEach((c,i) => {
-    const el = document.createElement('div'); el.className = 'c';
-    el.innerHTML = '<div class="n"><b></b><span class="name"></span></div><button aria-label="Minus">−</button><button class="plus" aria-label="Plus">+</button>';
-    el.querySelector('b').textContent = c.n; el.querySelector('.name').textContent = c.name;
-    const [minus, plus] = el.querySelectorAll('button');
-    minus.onclick = () => { c.n = Math.max(0, c.n - 1); save(); };
-    plus.onclick = () => { c.n++; navigator.vibrate && navigator.vibrate(10); save(); };
-    let t; const nm = el.querySelector('.n');
-    nm.addEventListener('pointerdown', () => { t = setTimeout(() => { const a = prompt('Rename, or leave empty to delete. Type 0 to reset.', c.name); if (a === null) return; if (a === '') cs.splice(i,1); else if (a === '0') c.n = 0; else c.name = a; save(); }, 600); });
-    ['pointerup','pointerleave','pointercancel'].forEach(ev => nm.addEventListener(ev, () => clearTimeout(t)));
-    list.append(el);
+  const today = dayOf(Date.now());
+  s.items.forEach((name) => {
+    const at = s.done[name] && dayOf(s.done[name]) === today ? s.done[name] : null;
+    const b = document.createElement('button');
+    b.className = 'card big' + (at ? ' yes' : '');
+    b.innerHTML = '<span class="t"><b></b><small></small></span><span class="mark"></span>';
+    b.querySelector('b').textContent = name;
+    b.querySelector('small').textContent = at ? 'Yes, at ' + new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Not yet today';
+    b.onclick = () => { if (at) { if (confirm('Undo “' + name + '”?')) delete s.done[name]; } else s.done[name] = Date.now(); save(); };
+    let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { if (confirm('Remove “' + name + '” from the list?')) { s.items = s.items.filter((x) => x !== name); save(); } }, 700); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(t)));
+    list.append(b);
   });
-  const c = cs[0];
-  window.afterware && afterware.widget.set(c ? {template:'counter',title:c.name,value:String(c.n)} : null);
 }
-f.onsubmit = e => { e.preventDefault(); const v = newName.value.trim(); if (v) { cs.push({name:v, n:0}); newName.value=''; save(); } };
+f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (v && !s.items.includes(v)) { s.items.push(v); what.value = ''; save(); } };
 render();`);
 
-const focus = doc({ name: 'Focus', icon: 'timer', color: '#d93f4c' }, '#e5484d', `
-main{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:5vh}
-.ring{--p:0;width:260px;height:260px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1turn),var(--card) 0)}
-.ring>div{width:224px;height:224px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
-.time{font-size:60px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
-.modes{display:flex;gap:8px}.modes button.on{background:var(--accent);color:#fff}
-.row{display:flex;gap:12px}`,
-`<h1>Focus</h1><div class="mute" id="today"></div>
-<main>
-  <div class="modes" id="modes"><button data-m="25">Focus 25</button><button data-m="5">Break 5</button><button data-m="15">Long 15</button></div>
-  <div class="ring" id="ring"><div><div><div class="time" id="time">25:00</div><div class="mute" id="label">Ready</div></div></div></div>
-  <div class="row"><button id="reset">Reset</button><button class="primary" id="go">Start</button></div>
-</main>`,
-`const st = Object.assign({mins:25, endsAt:0, left:25*60, doneDay:'', done:0}, JSON.parse(localStorage.getItem('focus') || '{}'));
-const todayKey = new Date().toDateString();
-if (st.doneDay !== todayKey) { st.doneDay = todayKey; st.done = 0; }
-const save = () => localStorage.setItem('focus', JSON.stringify(st));
-const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
-function remaining(){ return st.endsAt ? Math.max(0, Math.round((st.endsAt - Date.now())/1000)) : st.left; }
-function tick(){
-  const r = remaining();
-  time.textContent = fmt(r);
-  ring.style.setProperty('--p', 1 - r / (st.mins*60));
-  go.textContent = st.endsAt ? 'Pause' : (r < st.mins*60 ? 'Resume' : 'Start');
-  label.textContent = st.endsAt ? (st.mins === 25 ? 'Focusing' : 'On a break') : 'Ready';
-  [...modes.children].forEach(b => b.classList.toggle('on', +b.dataset.m === st.mins));
-  today.textContent = st.done + ' focus session' + (st.done === 1 ? '' : 's') + ' today';
-  if (st.endsAt && r === 0) {
-    if (st.mins === 25) st.done++;
-    st.endsAt = 0; st.left = st.mins*60; save();
-    navigator.vibrate && navigator.vibrate([200,100,200]);
-    alert(st.mins === 25 ? 'Focus session done. Take a break.' : 'Break over.');
-    publish();
+const leftovers = doc({ name: 'Leftovers', icon: 'utensils', color: '#b45309' }, '#c2410c', `
+.d{font-size:14px;text-align:right;min-width:72px}.d b{display:block;font-size:22px}
+.ok .d b{color:#15803d}.soon .d b{color:#b45309}.bad .d b{color:#b91c1c}
+.row2{display:flex;gap:8px;margin-top:8px}.row2 button{flex:1;padding:10px;min-height:42px;font-size:15px}
+.row2 button.on{background:var(--accent);color:#fff}`,
+`<h1>Leftovers</h1><div class="mute">What’s in the fridge, and whether it’s still good.</div>
+<form id="f" style="margin-top:18px"><input id="what" placeholder="Chili, rice, half an onion…" autocomplete="off">
+<div class="row2" id="keep"></div><button class="primary" style="width:100%;margin-top:10px">Put in fridge</button></form>
+<div class="list" id="list"></div>`,
+`const DAY = 864e5;
+const KEEP = [['3 days', 3], ['4 days', 4], ['1 week', 7], ['Frozen', 90]];
+let keepDays = 4;
+let items = JSON.parse(localStorage.getItem('leftovers') || 'null') || [{ name: 'Thai curry', at: Date.now() - 2 * DAY, keep: 4 }];
+function save(){ localStorage.setItem('leftovers', JSON.stringify(items)); render(); }
+function render(){
+  keep.innerHTML = '';
+  KEEP.forEach(([label, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = n === keepDays ? 'on' : ''; b.onclick = () => { keepDays = n; render(); }; keep.append(b); });
+  list.innerHTML = '';
+  items.sort((a, b) => (a.at + a.keep * DAY) - (b.at + b.keep * DAY)).forEach((it) => {
+    const left = Math.ceil((it.at + it.keep * DAY - Date.now()) / DAY);
+    const el = document.createElement('div');
+    el.className = 'card item ' + (left <= 0 ? 'bad' : left <= 1 ? 'soon' : 'ok');
+    el.innerHTML = '<div class="t"><b></b><small></small></div><div class="d"><b></b><span class="mute"></span></div><button class="x" aria-label="Eaten or tossed">✕</button>';
+    el.querySelector('.t b').textContent = it.name;
+    el.querySelector('.t small').textContent = 'In since ' + new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    el.querySelector('.d b').textContent = left <= 0 ? 'Toss' : left;
+    el.querySelector('.d span').textContent = left <= 0 ? 'past it' : left === 1 ? 'day left' : 'days left';
+    el.querySelector('.x').onclick = () => { items = items.filter((x) => x !== it); save(); };
+    list.append(el);
+  });
+  if (!items.length) list.innerHTML = '<p class="empty">Fridge is empty. Or you forgot to log it.</p>';
+}
+f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (v) { items.push({ name: v, at: Date.now(), keep: keepDays }); what.value = ''; save(); } };
+render();`);
+
+const parked = doc({ name: 'Parked', icon: 'car', color: '#2f6fe4' }, '#2563eb', `
+.spot{padding:22px;margin-top:18px;text-align:center}
+.spot .lvl{font:600 44px/1.1 var(--serif);letter-spacing:-.02em;overflow-wrap:anywhere}
+.spot .note{margin-top:8px;font-size:18px}
+.timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:18px}
+.timer.over{color:#b91c1c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.grid input{text-align:center}`,
+`<h1>Parked</h1><div class="mute" id="sub">Where the car is, and when the meter runs out.</div>
+<div id="view"></div>`,
+`let s = JSON.parse(localStorage.getItem('parked') || 'null');
+let tick;
+function save(){ localStorage.setItem('parked', JSON.stringify(s)); render(); }
+function render(){
+  clearInterval(tick);
+  if (!s) {
+    view.innerHTML = '<form id="pf" class="card spot"><div class="grid"><input id="lvl" placeholder="Level / row" autocomplete="off"><input id="mins" type="number" inputmode="numeric" placeholder="Meter (min)"></div><input id="note" style="margin-top:10px" placeholder="Near the blue pillar, by the lifts…" autocomplete="off"><button class="primary" style="width:100%;margin-top:14px">I parked here</button></form>';
+    pf.onsubmit = (e) => { e.preventDefault(); s = { lvl: lvl.value.trim(), note: note.value.trim(), at: Date.now(), until: +mins.value > 0 ? Date.now() + mins.value * 6e4 : 0 }; save(); };
+    return;
   }
+  view.innerHTML = '<div class="card spot"><div class="lvl"></div><div class="note"></div><div class="mute" id="since"></div><div class="timer" id="tm"></div></div><div class="grid"><button id="more">+15 min</button><button class="primary" id="gone">Got the car</button></div>';
+  view.querySelector('.lvl').textContent = s.lvl || 'Parked';
+  view.querySelector('.note').textContent = s.note;
+  since.textContent = 'Since ' + new Date(s.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const upd = () => {
+    if (!s.until) { tm.textContent = ''; return; }
+    const left = Math.round((s.until - Date.now()) / 1000), a = Math.abs(left);
+    tm.textContent = (left < 0 ? 'Over by ' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+    tm.className = 'timer' + (left < 0 ? ' over' : '');
+  };
+  upd(); tick = setInterval(upd, 1000);
+  more.onclick = () => { s.until = Math.max(s.until || 0, Date.now()) + 15 * 6e4; save(); };
+  gone.onclick = () => { s = null; save(); };
 }
-function publish(){ window.afterware && afterware.widget.set({template:'stat',title:'Focus today',value:st.done + (st.done === 1 ? ' session' : ' sessions')}); }
-go.onclick = () => { if (st.endsAt) { st.left = remaining(); st.endsAt = 0; } else { st.endsAt = Date.now() + remaining()*1000; } save(); tick(); };
-reset.onclick = () => { st.endsAt = 0; st.left = st.mins*60; save(); tick(); };
-modes.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.mins = +b.dataset.m; st.endsAt = 0; st.left = st.mins*60; save(); tick(); };
-setInterval(tick, 250); tick(); publish();`);
-
-const spend = doc({ name: 'Spending', icon: 'wallet', color: '#0f8a7e' }, '#16a34a', `
-.total{margin-top:18px;padding:22px;border-radius:20px;background:var(--card)}
-.total .big{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-.bar{height:8px;border-radius:4px;background:var(--bg);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}form button{grid-column:1/-1}
-.chips{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}.chips button{min-height:36px;padding:6px 12px;font-size:14px}.chips button.on{background:var(--accent);color:#fff}
-ul{list-style:none;padding:0;margin:18px 0 0}li{display:flex;gap:10px;padding:12px 4px;border-bottom:1px solid var(--card)}li span{flex:1}li b{font-variant-numeric:tabular-nums}
-.link{background:none;padding:0;min-height:0;color:var(--accent);font-size:15px}`,
-`<h1>Spending</h1><div class="mute" id="month"></div>
-<div class="total"><div class="mute">Spent this month</div><div class="big" id="total">0</div><div class="mute" id="left"></div><div class="bar"><i id="bar"></i></div>
-<button class="link" id="budgetBtn" style="margin-top:10px">Set monthly budget</button></div>
-<form id="f"><input id="amt" inputmode="decimal" placeholder="Amount" required autocomplete="off"><input id="note" placeholder="What for?" autocomplete="off">
-<div class="chips" id="cats"></div><button class="primary">Add</button></form>
-<ul id="list"></ul>`,
-`const st = Object.assign({budget:0, items:[]}, JSON.parse(localStorage.getItem('spending') || '{}'));
-const CATS = ['Food','Transport','Fun','Shopping','Bills','Other']; let cat = 'Food';
-const fmt = n => n.toLocaleString(undefined,{style:'currency',currency:st.currency||'USD'});
-const ym = new Date().toISOString().slice(0,7);
-function save(){ localStorage.setItem('spending', JSON.stringify(st)); render(); }
-function render(){
-  month.textContent = new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'});
-  cats.innerHTML = ''; CATS.forEach(c => { const b = document.createElement('button'); b.type='button'; b.textContent = c; b.className = c === cat ? 'on' : ''; b.onclick = () => { cat = c; render(); }; cats.append(b); });
-  const mine = st.items.filter(i => i.at.startsWith(ym));
-  const sum = mine.reduce((a,i) => a + i.amt, 0);
-  total.textContent = fmt(sum);
-  left.textContent = st.budget ? fmt(Math.max(0, st.budget - sum)) + ' left of ' + fmt(st.budget) : '';
-  bar.parentElement.hidden = !st.budget; bar.style.width = st.budget ? Math.min(100, sum/st.budget*100) + '%' : 0;
-  list.innerHTML = '';
-  mine.slice().reverse().forEach(i => { const li = document.createElement('li'); li.innerHTML = '<span></span><b></b>'; li.querySelector('span').textContent = (i.note || i.cat) + ' · ' + new Date(i.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}); li.querySelector('b').textContent = fmt(i.amt); li.onclick = () => { if (confirm('Delete this entry?')) { st.items.splice(st.items.indexOf(i),1); save(); } }; list.append(li); });
-  window.afterware && afterware.widget.set({template:'stat',title:'Spent this month',value:fmt(sum),progress:st.budget ? Math.min(1,sum/st.budget) : undefined});
-}
-f.onsubmit = e => { e.preventDefault(); const a = parseFloat(amt.value.replace(',','.')); if (!(a > 0)) return; st.items.push({amt:a, note:note.value.trim(), cat, at:new Date().toISOString()}); amt.value=''; note.value=''; save(); };
-budgetBtn.onclick = () => { const b = parseFloat(prompt('Monthly budget', st.budget || '')); if (b >= 0) { st.budget = b; save(); } };
 render();`);
 
-const notes = doc({ name: 'Notes', icon: 'notebook-pen', color: '#6550e8' }, '#ca8a04', `
-.bar{display:flex;gap:8px;margin-top:16px}.bar input{flex:1}
-ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
-li{padding:14px 16px;border-radius:16px;background:var(--card)}li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-li span{color:var(--mute);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ed{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
-#ed[hidden]{display:none}#ed .tools{display:flex;justify-content:space-between}
-#ed textarea{flex:1;border:0;background:none;color:var(--fg);font:18px/1.5 system-ui,-apple-system,sans-serif;resize:none;outline:none;margin-top:10px}
-.ghost{background:none;padding:8px 0;color:var(--accent);font-weight:600}`,
-`<h1>Notes</h1>
-<div class="bar"><input id="q" placeholder="Search" autocomplete="off"><button class="primary" id="add">New</button></div>
-<ul id="list"></ul>
-<div id="ed" hidden><div class="tools"><button class="ghost" id="done">Done</button><button class="ghost" id="del" style="color:var(--mute)">Delete</button></div><textarea id="txt" placeholder="Start writing…"></textarea></div>`,
-`let ns = JSON.parse(localStorage.getItem('notes') || '[]'), open = null;
-function save(){ localStorage.setItem('notes', JSON.stringify(ns)); }
+const iou = doc({ name: 'IOU', icon: 'coins', color: '#178a4e' }, '#15803d', `
+.amt{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.pos{color:#15803d}.neg{color:#b91c1c}
+.log{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.log li{display:flex;justify-content:space-between;padding:3px 0}`,
+`<h1>IOU</h1><div class="mute">Running tabs with friends and housemates. Tap a name to add.</div>
+<div class="list" id="list"></div>
+<form class="add" id="f"><input id="who" placeholder="Add a person" autocomplete="off"><button class="primary">Add</button></form>`,
+`let people = JSON.parse(localStorage.getItem('iou') || 'null') || [{ name: 'Sam', log: [{ amt: 24, note: 'Concert tickets', at: Date.now() - 3 * 864e5 }] }];
+const money = (n) => n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+function save(){ localStorage.setItem('iou', JSON.stringify(people)); render(); }
 function render(){
-  const s = q.value.toLowerCase();
   list.innerHTML = '';
-  ns.slice().sort((a,b) => b.at - a.at).filter(n => n.text.toLowerCase().includes(s)).forEach(n => {
-    const [first, ...rest] = n.text.trim().split('\\n'); const li = document.createElement('li');
-    li.innerHTML = '<b></b><span></span>'; li.querySelector('b').textContent = first || 'New note';
-    li.querySelector('span').textContent = new Date(n.at).toLocaleDateString() + '  ' + rest.join(' ').slice(0,80);
-    li.onclick = () => edit(n); list.append(li);
+  people.forEach((p) => {
+    const bal = p.log.reduce((a, x) => a + x.amt, 0);
+    const el = document.createElement('div'); el.className = 'card'; el.style.padding = '14px 16px';
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><div class="t" style="flex:1"><b></b><div class="mute" style="font-size:14px"></div></div><div class="amt"></div></div><ul class="log"></ul>';
+    el.querySelector('b').textContent = p.name;
+    el.querySelector('.t .mute').textContent = bal > 0 ? 'owes you' : bal < 0 ? 'you owe' : 'all square';
+    const a = el.querySelector('.amt'); a.textContent = money(Math.abs(bal)); a.className = 'amt ' + (bal > 0 ? 'pos' : bal < 0 ? 'neg' : '');
+    p.log.slice(-3).reverse().forEach((x) => { const li = document.createElement('li'); li.innerHTML = '<span></span><span></span>'; li.children[0].textContent = x.note || new Date(x.at).toLocaleDateString(); li.children[1].textContent = (x.amt > 0 ? '+' : '−') + money(Math.abs(x.amt)); el.querySelector('.log').append(li); });
+    el.onclick = () => {
+      const v = prompt('Amount. Positive if ' + p.name + ' owes you, negative if you owe them. Type “settle” to clear, “delete” to remove.');
+      if (v === null) return;
+      const w = v.trim().toLowerCase();
+      if (w === 'delete') { if (confirm('Remove ' + p.name + ' and their history?')) people = people.filter((x) => x !== p); }
+      else if (w === 'settle') { if (bal) p.log.push({ amt: -bal, note: 'Settled up', at: Date.now() }); }
+      else { const n = parseFloat(w.replace(/[^0-9.\-]/g, '')); if (!n) return; p.log.push({ amt: n, note: prompt('What for?') || '', at: Date.now() }); }
+      save();
+    };
+    list.append(el);
   });
-  const latest = ns.slice().sort((a,b) => b.at - a.at).slice(0,4).map(n => n.text.trim().split('\\n')[0] || 'New note');
-  window.afterware && afterware.widget.set({template:'list',title:'Notes',items:latest});
 }
-function edit(n){ open = n; txt.value = n.text; ed.hidden = false; txt.focus(); }
-add.onclick = () => { const n = {id:Date.now(), text:'', at:Date.now()}; ns.push(n); edit(n); };
-txt.oninput = () => { open.text = txt.value; open.at = Date.now(); save(); };
-done.onclick = () => { if (!open.text.trim()) ns = ns.filter(n => n !== open); open = null; ed.hidden = true; save(); render(); };
-del.onclick = () => { if (confirm('Delete this note?')) { ns = ns.filter(n => n !== open); open = null; ed.hidden = true; save(); render(); } };
-q.oninput = render; render();`);
+f.onsubmit = (e) => { e.preventDefault(); const v = who.value.trim(); if (v) { people.push({ name: v, log: [] }); who.value = ''; save(); } };
+render();`);
+
+const gifts = doc({ name: 'Gift Ideas', icon: 'gift', color: '#d93f4c' }, '#dc2626', `
+.p{padding:14px 16px}.p h2{font:600 20px var(--serif);margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+.p h2 small{font:13px -apple-system,system-ui,sans-serif;color:var(--mute)}
+.idea{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.idea span{flex:1}.idea.got span{text-decoration:line-through;color:var(--mute)}
+.idea button{min-height:34px;padding:6px 12px;font-size:14px}
+.p .add input{padding:9px 12px}`,
+`<h1>Gift Ideas</h1><div class="mute">Write it down the moment they mention it.</div>
+<div class="list" id="list"></div>
+<form class="add" id="f"><input id="who" placeholder="Add a person" autocomplete="off"><button class="primary">Add</button></form>`,
+`let people = JSON.parse(localStorage.getItem('gifts') || 'null') || [{ name: 'Mom', date: '', ideas: [{ text: 'That olive oil from the market', got: false }] }];
+function save(){ localStorage.setItem('gifts', JSON.stringify(people)); render(); }
+function render(){
+  list.innerHTML = '';
+  people.forEach((p) => {
+    const el = document.createElement('div'); el.className = 'card p';
+    el.innerHTML = '<h2><span></span><small></small></h2><div class="ideas"></div><form class="add"><input placeholder="New idea" autocomplete="off"><button>Add</button></form>';
+    el.querySelector('h2 span').textContent = p.name;
+    const sm = el.querySelector('h2 small'); sm.textContent = p.date ? new Date(p.date + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Set a date';
+    sm.onclick = () => { const v = prompt('Birthday or occasion (YYYY-MM-DD). Type “delete” to remove ' + p.name + '.', p.date); if (v === null) return; if (v.trim().toLowerCase() === 'delete') { if (confirm('Remove ' + p.name + '?')) people = people.filter((x) => x !== p); } else p.date = /^\\d{4}-\\d{2}-\\d{2}$/.test(v.trim()) ? v.trim() : ''; save(); };
+    p.ideas.forEach((g) => {
+      const r = document.createElement('div'); r.className = 'idea' + (g.got ? ' got' : '');
+      r.innerHTML = '<span></span><button></button><button class="x" aria-label="Remove">✕</button>';
+      r.querySelector('span').textContent = g.text;
+      r.querySelector('button').textContent = g.got ? 'Bought' : 'Got it';
+      r.querySelector('button').onclick = () => { g.got = !g.got; save(); };
+      r.querySelector('.x').onclick = () => { p.ideas = p.ideas.filter((x) => x !== g); save(); };
+      el.querySelector('.ideas').append(r);
+    });
+    el.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = e.target.querySelector('input').value.trim(); if (v) { p.ideas.push({ text: v, got: false }); save(); } };
+    list.append(el);
+  });
+}
+f.onsubmit = (e) => { e.preventDefault(); const v = who.value.trim(); if (v) { people.push({ name: v, date: '', ideas: [] }); who.value = ''; save(); } };
+render();`);
+
+const dinner = doc({ name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c' }, '#ea580c', `
+.pick{padding:34px 20px;margin-top:18px;text-align:center}
+.pick .v{font:600 38px/1.15 var(--serif);min-height:44px}
+.pick.roll .v{animation:j .09s linear infinite}@keyframes j{50%{transform:translateY(-2px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button{min-height:38px;padding:8px 14px;font-size:15px}`,
+`<h1>Dinner Dice</h1><div class="mute">Your own go-tos. It won’t pick anything you had in the last three rolls.</div>
+<div class="card pick" id="pick"><div class="v" id="v">?</div></div>
+<button class="primary" id="roll" style="width:100%;margin-top:14px">Roll</button>
+<div class="chips" id="chips"></div>
+<form class="add" id="f"><input id="what" placeholder="Add a meal or a place" autocomplete="off"><button>Add</button></form>`,
+`const s = JSON.parse(localStorage.getItem('dinner') || 'null') || { opts: ['Tacos', 'Pasta night', 'The noodle place', 'Stir fry', 'Breakfast for dinner', 'Pizza'], recent: [] };
+function save(){ localStorage.setItem('dinner', JSON.stringify(s)); render(); }
+function render(){
+  chips.innerHTML = '';
+  s.opts.forEach((o) => { const b = document.createElement('button'); b.textContent = o + '  ✕'; b.onclick = () => { if (confirm('Remove “' + o + '”?')) { s.opts = s.opts.filter((x) => x !== o); save(); } }; chips.append(b); });
+}
+roll.onclick = () => {
+  const pool = s.opts.filter((o) => !s.recent.includes(o));
+  const from = pool.length ? pool : s.opts;
+  if (!from.length) return;
+  const pickOne = from[Math.floor(Math.random() * from.length)];
+  pick.classList.add('roll'); let n = 0;
+  const t = setInterval(() => { v.textContent = s.opts[Math.floor(Math.random() * s.opts.length)]; if (++n > 12) { clearInterval(t); pick.classList.remove('roll'); v.textContent = pickOne; s.recent = [pickOne, ...s.recent].slice(0, 3); save(); navigator.vibrate && navigator.vibrate(20); } }, 70);
+};
+f.onsubmit = (e) => { e.preventDefault(); const x = what.value.trim(); if (x && !s.opts.includes(x)) { s.opts.push(x); what.value = ''; save(); } };
+render();`);
+
+const scores = doc({ name: 'Score Pad', icon: 'trophy', color: '#a63fc9' }, '#9333ea', `
+table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--rule)}
+th{font:600 16px var(--serif)}td:first-child,th:first-child{text-align:left;color:var(--mute);font-size:14px;width:44px}
+tfoot td{font-weight:700;font-size:22px;border:0}
+.lead{color:var(--accent)}
+.bar{display:flex;gap:8px;margin-top:16px}.bar button{flex:1}`,
+`<h1>Score Pad</h1><div class="mute">Game night, round by round. Tap a total to rename a player.</div>
+<div id="t"></div>
+<div class="bar"><button class="primary" id="round">Add round</button><button id="player">+ Player</button></div>
+<div class="bar"><button id="undo">Undo round</button><button id="fresh">New game</button></div>`,
+`let s = JSON.parse(localStorage.getItem('scorepad') || 'null') || { players: ['You', 'Alex'], rounds: [] };
+function save(){ localStorage.setItem('scorepad', JSON.stringify(s)); render(); }
+function render(){
+  const tot = s.players.map((_, i) => s.rounds.reduce((a, r) => a + (r[i] || 0), 0));
+  const best = Math.max(...tot);
+  let h = '<table><thead><tr><th>#</th>' + s.players.map(() => '<th></th>').join('') + '</tr></thead><tbody>';
+  s.rounds.forEach((r, k) => { h += '<tr><td>' + (k + 1) + '</td>' + s.players.map((_, i) => '<td>' + (r[i] || 0) + '</td>').join('') + '</tr>'; });
+  h += '</tbody><tfoot><tr><td></td>' + tot.map((x) => '<td class="' + (s.rounds.length && x === best ? 'lead' : '') + '">' + x + '</td>').join('') + '</tr></tfoot></table>';
+  t.innerHTML = h;
+  t.querySelectorAll('th').forEach((th, i) => { if (i) th.textContent = s.players[i - 1]; });
+  t.querySelectorAll('tfoot td').forEach((td, i) => { if (i) td.onclick = () => { const v = prompt('Rename, or leave empty to remove this player', s.players[i - 1]); if (v === null) return; if (v.trim()) s.players[i - 1] = v.trim(); else { s.players.splice(i - 1, 1); s.rounds.forEach((r) => r.splice(i - 1, 1)); } save(); }; });
+}
+round.onclick = () => { const r = []; for (const p of s.players) { const v = prompt('Points for ' + p, '0'); if (v === null) return; r.push(parseFloat(v) || 0); } s.rounds.push(r); save(); };
+player.onclick = () => { const v = prompt('Player name'); if (v && v.trim()) { s.players.push(v.trim()); save(); } };
+undo.onclick = () => { s.rounds.pop(); save(); };
+fresh.onclick = () => { if (confirm('Start a new game with the same players?')) { s.rounds = []; save(); } };
+render();`);
+
+const packing = doc({ name: 'Packing', icon: 'shirt', color: '#0e7490' }, '#0e7490', `
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tags button{min-height:38px;padding:8px 14px;font-size:15px}.tags button.on{background:var(--accent);color:#fff}
+.it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--rule)}
+.it input{width:24px;height:24px;accent-color:var(--accent);flex:none;padding:0}
+.it span{flex:1}.it small{color:var(--mute);font-size:13px}.it.done span{color:var(--mute);text-decoration:line-through}`,
+`<h1>Packing</h1><div class="mute">Your own list, reused every trip. Pick the kind of trip.</div>
+<div class="tags" id="tags"></div>
+<div id="list" style="margin-top:10px"></div>
+<form class="add" id="f"><input id="what" placeholder="Item, e.g. Swimsuit #beach" autocomplete="off"><button class="primary">Add</button></form>
+<button id="reset" style="width:100%;margin-top:14px">Unpack (clear ticks)</button>`,
+`const s = JSON.parse(localStorage.getItem('packing') || 'null') || { on: ['always'], items: [
+  { name: 'Phone charger', tag: 'always' }, { name: 'Toothbrush', tag: 'always' }, { name: 'Meds', tag: 'always' },
+  { name: 'Swimsuit', tag: 'beach' }, { name: 'Sunscreen', tag: 'beach' }, { name: 'Laptop', tag: 'work' },
+  { name: 'Badge', tag: 'work' }, { name: 'Gloves', tag: 'cold' }, { name: 'Thermals', tag: 'cold' } ], done: [] };
+function save(){ localStorage.setItem('packing', JSON.stringify(s)); render(); }
+function render(){
+  const all = [...new Set(s.items.map((i) => i.tag))];
+  tags.innerHTML = '';
+  all.forEach((tg) => { const b = document.createElement('button'); b.textContent = tg; b.className = s.on.includes(tg) ? 'on' : ''; b.onclick = () => { s.on = s.on.includes(tg) ? s.on.filter((x) => x !== tg) : [...s.on, tg]; save(); }; tags.append(b); });
+  list.innerHTML = '';
+  const shown = s.items.filter((i) => s.on.includes(i.tag));
+  shown.forEach((i) => {
+    const r = document.createElement('label'); const done = s.done.includes(i.name);
+    r.className = 'it' + (done ? ' done' : '');
+    r.innerHTML = '<input type="checkbox"><span></span><small></small><button type="button" class="x" aria-label="Remove">✕</button>';
+    r.querySelector('input').checked = done;
+    r.querySelector('span').textContent = i.name; r.querySelector('small').textContent = i.tag;
+    r.querySelector('input').onchange = () => { s.done = done ? s.done.filter((x) => x !== i.name) : [...s.done, i.name]; save(); };
+    r.querySelector('.x').onclick = (e) => { e.preventDefault(); s.items = s.items.filter((x) => x !== i); save(); };
+    list.append(r);
+  });
+  if (!shown.length) list.innerHTML = '<p class="empty">Pick a kind of trip above.</p>';
+}
+f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (!v) return; const m = v.match(/#(\\S+)/); const tag = m ? m[1].toLowerCase() : 'always'; s.items.push({ name: v.replace(/#\\S+/, '').trim(), tag }); if (!s.on.includes(tag)) s.on.push(tag); what.value = ''; save(); };
+reset.onclick = () => { s.done = []; save(); };
+render();`);
 
 export const STARTERS = [
-  { key: 'water', name: 'Water', icon: 'droplet', color: '#2f6fe4', blurb: 'Count glasses each day.', code: water },
-  { key: 'tips', name: 'Tip Split', icon: 'receipt', color: '#178a4e', blurb: 'Split a bill fast.', code: tips },
-  { key: 'today', name: 'Today', icon: 'list-checks', color: '#e4532c', blurb: 'A list for today only.', code: today },
-  { key: 'habits', name: 'Habits', icon: 'flame', color: '#b45309', blurb: 'Tick off days, keep streaks.', code: habits },
-  { key: 'countdown', name: 'Countdown', icon: 'hourglass', color: '#a63fc9', blurb: 'Days until what’s next.', code: countdown },
-  { key: 'focus', name: 'Focus', icon: 'timer', color: '#d93f4c', blurb: 'A 25-minute focus timer.', code: focus },
-  { key: 'spend', name: 'Spending', icon: 'wallet', color: '#0f8a7e', blurb: 'Log spending, watch a budget.', code: spend },
-  { key: 'tally', name: 'Tally', icon: 'hash', color: '#0e7490', blurb: 'Count anything, fast.', code: tally },
-  { key: 'notes', name: 'Notes', icon: 'notebook-pen', color: '#6550e8', blurb: 'Quick notes, searchable.', code: notes },
+  { key: 'lasttime', name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e', blurb: 'When did I last change the sheets?', code: lastTime },
+  { key: 'didi', name: 'Did I?', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
+  { key: 'leftovers', name: 'Leftovers', icon: 'utensils', color: '#b45309', blurb: 'Is that curry still good?', code: leftovers },
+  { key: 'parked', name: 'Parked', icon: 'car', color: '#2f6fe4', blurb: 'Level 3, by the lifts. Meter: 12 min.', code: parked },
+  { key: 'iou', name: 'IOU', icon: 'coins', color: '#178a4e', blurb: 'Running tabs with housemates.', code: iou },
+  { key: 'gifts', name: 'Gift Ideas', icon: 'gift', color: '#d93f4c', blurb: 'Save it when they mention it.', code: gifts },
+  { key: 'dinner', name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
+  { key: 'scores', name: 'Score Pad', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
+  { key: 'packing', name: 'Packing', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
 ];
 
 export const BLANK = blank;

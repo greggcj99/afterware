@@ -23,15 +23,24 @@ Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on
 | `sw.js` | Offline cache for the builder and the runner. |
 | `vendor/anthropic.js` | `@anthropic-ai/sdk` 1.21.0, bundled with esbuild for the browser. It loads only when you generate. |
 | `js/backup.js` | Keeps data safe without an account. It asks for persistent storage, makes whole-builder backup files (apps, versions and data) and per-app backups, and merges restores. |
+| `js/icons.js`, `js/glyphs.js` | App icons. There is no emoji. Each icon is a white line glyph (116 from Lucide, ISC licence) on one of 12 colours with a soft top light. It renders to SVG for the UI and to PNG for `apple-touch-icon` and the per-app manifest, which also gets a `monochrome` icon. |
 | `js/starters.js` | Nine hand-written starter apps (Water, Tip Split, Today, Habits, Countdown, Focus, Spending, Tally, Notes). |
 
 ## How the pieces fit
 
-- **One app = one HTML file.** The first line holds its metadata: `<!-- afterware {"name","emoji","color"} -->`. Claude and the code editor both produce this same file.
+- **One app = one HTML file.** The first line holds its metadata: `<!-- afterware {"name","icon","color"} -->`. `icon` is a glyph name from `js/glyphs.js`. Older apps that used `emoji` get mapped to a glyph automatically. Claude and the code editor both produce this same file.
 - **Isolation.** Every app runs in `<iframe sandbox>` without `allow-same-origin`. It can't read the builder's storage or your API key. Its `localStorage` is a shim, persisted per app in IndexedDB (`data:<appId>`).
 - **Share links need no server.** The app is deflated and base64url-encoded into the URL hash (about 2 KB for a starter). `run.html#a=…` runs it. `index.html#remix=…` gives the recipient their own editable copy. Saved data is never included.
 - **Widgets (launch path B).** Apps call `afterware.widget.set({template:"stat"|"list"|"counter", …})`. For now the builder's home screen renders these with the same fixed templates the future SwiftUI widget app would use.
 - **Files.** "Save as a file" exports a normal runnable `.afterware.html`, with a `<meta name="afterware">` tag. "Import from Files" in the builder or the runner reads it back.
+
+## Icons and iOS 26
+
+A Home Screen web app can only give iOS one flat image. iOS creates the dark, clear and tinted looks from it, and Apple offers no way to supply them yourself (as of Dec 2026). So icons are designed to survive that conversion:
+- a single bright glyph;
+- an opaque, full-bleed colour (iOS rounds the corners);
+- a nearly even background brightness, so tinting keeps only the glyph bright;
+- no text and no fine detail.
 
 ## Keeping data safe (no account)
 

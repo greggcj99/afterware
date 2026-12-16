@@ -4,10 +4,11 @@ import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile } from
 import { generate, settings, MODELS, friendlyError } from './ai.js';
 import { STARTERS, BLANK } from './starters.js';
 import * as backup from './backup.js';
+import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const COLORS = ['#ff5b2e', '#2f7cf6', '#1f9d6b', '#6b5cff', '#e5484d', '#f5a524', '#0ea5a4', '#d946ef', '#3f3f46'];
+const COLORS = ICON_COLORS;
 const MAX_VERSIONS = 30;
 
 let current = null; // the app open in the editor
@@ -36,7 +37,7 @@ async function findUntouched(code) {
   if (!code) return null;
   return (await allApps()).find((a) => a.code === code && (a.versions?.length || 0) <= 1) || null;
 }
-async function createApp({ name, emoji, color, code, prompts = [], remixedFrom = null, reuse = false }) {
+async function createApp({ name, icon, color, code, prompts = [], remixedFrom = null, reuse = false }) {
   if (reuse) {
     const existing = await findUntouched(code);
     if (existing) return existing;
@@ -45,7 +46,7 @@ async function createApp({ name, emoji, color, code, prompts = [], remixedFrom =
   const app = {
     id: uid(),
     name: name || meta.name || 'New App',
-    emoji: emoji || meta.emoji || '✦',
+    icon: icon || meta.icon || 'sparkles',
     color: color || meta.color || COLORS[Math.floor(Math.random() * COLORS.length)],
     code: code || '',
     prompts,
@@ -71,9 +72,6 @@ function toast(msg) {
   t.classList.add('on');
   clearTimeout(toast.t);
   toast.t = setTimeout(() => t.classList.remove('on'), 2400);
-}
-function iconHTML(app, cls = '') {
-  return `<span class="appicon ${cls}" style="background-color:${esc(app.color)}">${esc(app.emoji)}</span>`;
 }
 const sheet = $('#sheet');
 function openSheet(title, html) {
@@ -101,7 +99,7 @@ async function route() {
   if (h.startsWith('#remix=')) {
     try {
       const src = await unpack(h.slice(7));
-      const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, remixedFrom: src.name, reuse: true });
+      const app = await createApp({ name: src.name, icon: src.icon, color: src.color, code: src.code, remixedFrom: src.name, reuse: true });
       history.replaceState(null, '', '#/app/' + app.id);
       toast('Your own copy of ' + src.name);
     } catch {
@@ -172,7 +170,7 @@ function renderStarters() {
     const b = e.target.closest('.starter');
     if (!b) return;
     const s = STARTERS.find((x) => x.key === b.dataset.key);
-    const app = await createApp({ name: s.name, emoji: s.emoji, color: s.color, code: s.code, reuse: true });
+    const app = await createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, reuse: true });
     location.hash = '#/app/' + app.id;
   };
 }
@@ -182,7 +180,7 @@ $('#makeForm').onsubmit = async (e) => {
   const prompt = $('#makeInput').value.trim();
   if (!prompt) return $('#makeInput').focus();
   if (!settings.key) return openSettings('Add your Claude API key to make apps from a description. Or tap “Write code instead”.');
-  const app = await createApp({ name: 'Making…', emoji: '✦', code: '', prompts: [prompt] });
+  const app = await createApp({ name: 'Making…', icon: 'sparkles', code: '', prompts: [prompt] });
   $('#makeInput').value = '';
   pendingPrompt = { id: app.id, prompt }; // openEditor picks this up
   location.hash = '#/app/' + app.id;
@@ -204,7 +202,7 @@ $('#importFile').onchange = async (e) => {
   try {
     if (/\.json$/i.test(f.name) || f.type === 'application/json') return restoreFrom(f);
     const src = await fromFile(f);
-    const app = await createApp({ name: src.name, emoji: src.emoji, color: src.color, code: src.code, reuse: true });
+    const app = await createApp({ name: src.name, icon: src.icon, color: src.color, code: src.code, reuse: true });
     toast('Imported ' + app.name);
     location.hash = '#/app/' + app.id;
   } catch (err) {
@@ -330,8 +328,7 @@ async function runPreview() {
 }
 
 function renderIdent() {
-  $('#edIcon').style.backgroundColor = current.color;
-  $('#edIcon').textContent = current.emoji;
+  $('#edIcon').innerHTML = iconSVG(iconName(current), current.color);
   $('#edName').textContent = current.name;
   document.title = current.name + ' · Afterware';
 }
@@ -509,23 +506,43 @@ $('#identBtn').onclick = () => {
   if (!current) return;
   const body = openSheet('Name and icon', `
     <label for="iName">Name</label><input type="text" id="iName" maxlength="40" value="${esc(current.name)}">
-    <label for="iEmoji">Icon (one emoji)</label><input type="text" id="iEmoji" value="${esc(current.emoji)}">
-    <label>Colour</label><div class="swatches">${COLORS.map((c) => `<button style="background:${c}" data-c="${c}" class="${c === current.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>
+    <div class="icon-preview" id="iPrev"></div>
+    <label>Colour</label><div class="swatches">${COLORS.map((c) => `<button type="button" style="background:${c}" data-c="${c}" class="${c === current.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>
+    <label for="iSearch">Icon</label><input type="text" id="iSearch" placeholder="Search icons" autocomplete="off">
+    <div class="glyphs" id="iGlyphs"></div>
     <div class="row" style="margin-top:20px"><button class="primary" id="iSave">Save</button></div>`);
-  let color = current.color;
+  let color = COLORS.includes(current.color) ? current.color : COLORS[0];
+  let icon = iconName(current);
+  const preview = () => {
+    body.querySelector('#iPrev').innerHTML = `<span class="appicon big">${iconSVG(icon, color)}</span>`;
+    body.querySelectorAll('#iGlyphs button').forEach((x) => x.classList.toggle('on', x.dataset.g === icon));
+  };
+  const glyphs = (q = '') => {
+    body.querySelector('#iGlyphs').innerHTML = ICON_NAMES.filter((n) => n.includes(q.trim().toLowerCase()))
+      .map((n) => `<button type="button" data-g="${n}" title="${n}" aria-label="${n}">${iconSVG(n, '#000', { background: false })}</button>`).join('');
+    preview();
+  };
+  body.querySelector('#iSearch').oninput = (e) => glyphs(e.target.value);
+  body.querySelector('#iGlyphs').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b) { icon = b.dataset.g; preview(); }
+  };
   body.querySelector('.swatches').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     color = b.dataset.c;
     body.querySelectorAll('.swatches button').forEach((x) => x.classList.toggle('on', x === b));
+    preview();
   };
+  glyphs();
   body.querySelector('#iSave').onclick = async () => {
     const app = await getApp(current.id);
     app.name = body.querySelector('#iName').value.trim() || app.name;
-    app.emoji = [...body.querySelector('#iEmoji').value.trim()].slice(0, 2).join('') || app.emoji;
+    app.icon = icon;
+    delete app.emoji;
     app.color = color;
     // keep the metadata comment in the code in step, so exports and AI edits keep it
-    const metaLine = `<!-- afterware ${JSON.stringify({ name: app.name, emoji: app.emoji, color: app.color })} -->`;
+    const metaLine = `<!-- afterware ${JSON.stringify({ name: app.name, icon: app.icon, color: app.color })} -->`;
     app.code = /<!--\s*afterware\s*\{[\s\S]*?\}\s*-->/i.test(app.code)
       ? app.code.replace(/<!--\s*afterware\s*\{[\s\S]*?\}\s*-->/i, metaLine)
       : metaLine + '\n' + app.code;
@@ -629,7 +646,7 @@ async function menuAction(a) {
     return;
   }
   if (a === 'dup') {
-    const app = await createApp({ name: current.name + ' copy', emoji: current.emoji, color: current.color, code: current.code });
+    const app = await createApp({ name: current.name + ' copy', icon: iconName(current), color: current.color, code: current.code });
     closeSheet();
     location.hash = '#/app/' + app.id;
     return;

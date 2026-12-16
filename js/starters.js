@@ -13,7 +13,7 @@ button.primary{background:var(--accent);color:#fff;font-weight:600}
 input{font:inherit;font-size:17px;width:100%;padding:14px;border-radius:14px;border:0;background:var(--card);color:var(--fg)}
 `;
 
-const water = `<!-- afterware {"name":"Water","emoji":"💧","color":"#2f7cf6"} -->
+const water = `<!-- afterware {"name":"Water","icon":"droplet","color":"#2f6fe4"} -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,7 +50,7 @@ goalBtn.onclick = () => { const g = parseInt(prompt('Glasses per day', s.goal));
 render();
 </script></body></html>`;
 
-const tips = `<!-- afterware {"name":"Tip Split","emoji":"🧾","color":"#1f9d6b"} -->
+const tips = `<!-- afterware {"name":"Tip Split","icon":"receipt","color":"#178a4e"} -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -86,7 +86,7 @@ more.onclick = () => { st.people++; calc(); };
 calc();
 </script></body></html>`;
 
-const today = `<!-- afterware {"name":"Today","emoji":"✅","color":"#ff5b2e"} -->
+const today = `<!-- afterware {"name":"Today","icon":"list-checks","color":"#e4532c"} -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -124,7 +124,7 @@ f.onsubmit = e => { e.preventDefault(); const v = t.value.trim(); if (v) { items
 render();
 </script></body></html>`;
 
-const blank = `<!-- afterware {"name":"New App","emoji":"✦","color":"#6b5cff"} -->
+const blank = `<!-- afterware {"name":"New App","icon":"sparkles","color":"#3f3f46"} -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -157,7 +157,7 @@ ${js}
 </script></body></html>`;
 }
 
-const countdown = doc({ name: 'Countdown', emoji: '⏳', color: '#d946ef' }, '#d946ef', `
+const countdown = doc({ name: 'Countdown', icon: 'hourglass', color: '#a63fc9' }, '#d946ef', `
 .list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
 .ev{padding:18px;border-radius:18px;background:var(--card);display:flex;align-items:center;gap:14px}
 .ev .d{font-size:40px;font-weight:700;letter-spacing:-.03em;min-width:72px;text-align:center;line-height:1}
@@ -190,7 +190,7 @@ function render(){
 f.onsubmit = e => { e.preventDefault(); evs.push({name:newName.value.trim(), date:date.value}); newName.value=''; date.value=''; save(); };
 render();`);
 
-const habits = doc({ name: 'Habits', emoji: '🔥', color: '#f97316' }, '#f97316', `
+const habits = doc({ name: 'Habits', icon: 'flame', color: '#b45309' }, '#f97316', `
 .h{padding:14px 16px;border-radius:18px;background:var(--card);margin-top:10px}
 .h .top{display:flex;align-items:center;gap:10px}.h .top b{flex:1;font-size:18px}
 .h .streak{color:var(--accent);font-weight:700}
@@ -233,7 +233,7 @@ function render(){
 f.onsubmit = e => { e.preventDefault(); const v = newName.value.trim(); if (v) { hs.push({name:v, done:[]}); newName.value=''; save(); } };
 render();`);
 
-const tally = doc({ name: 'Tally', emoji: '🔢', color: '#0ea5a4' }, '#0ea5a4', `
+const tally = doc({ name: 'Tally', icon: 'hash', color: '#0e7490' }, '#0ea5a4', `
 .c{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:18px;background:var(--card);margin-top:10px}
 .c .n{flex:1}.c .n b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.1}
 .c button{width:56px;height:56px;padding:0;font-size:26px;border-radius:16px;background:var(--bg)}
@@ -265,7 +265,7 @@ function render(){
 f.onsubmit = e => { e.preventDefault(); const v = newName.value.trim(); if (v) { cs.push({name:v, n:0}); newName.value=''; save(); } };
 render();`);
 
-const focus = doc({ name: 'Focus', emoji: '🍅', color: '#e5484d' }, '#e5484d', `
+const focus = doc({ name: 'Focus', icon: 'timer', color: '#d93f4c' }, '#e5484d', `
 main{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:5vh}
 .ring{--p:0;width:260px;height:260px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1turn),var(--card) 0)}
 .ring>div{width:224px;height:224px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
@@ -306,7 +306,7 @@ reset.onclick = () => { st.endsAt = 0; st.left = st.mins*60; save(); tick(); };
 modes.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.mins = +b.dataset.m; st.endsAt = 0; st.left = st.mins*60; save(); tick(); };
 setInterval(tick, 250); tick(); publish();`);
 
-const spend = doc({ name: 'Spending', emoji: '💸', color: '#16a34a' }, '#16a34a', `
+const spend = doc({ name: 'Spending', icon: 'wallet', color: '#0f8a7e' }, '#16a34a', `
 .total{margin-top:18px;padding:22px;border-radius:20px;background:var(--card)}
 .total .big{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
 .bar{height:8px;border-radius:4px;background:var(--bg);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
@@ -341,7 +341,7 @@ f.onsubmit = e => { e.preventDefault(); const a = parseFloat(amt.value.replace('
 budgetBtn.onclick = () => { const b = parseFloat(prompt('Monthly budget', st.budget || '')); if (b >= 0) { st.budget = b; save(); } };
 render();`);
 
-const notes = doc({ name: 'Notes', emoji: '📝', color: '#eab308' }, '#ca8a04', `
+const notes = doc({ name: 'Notes', icon: 'notebook-pen', color: '#6550e8' }, '#ca8a04', `
 .bar{display:flex;gap:8px;margin-top:16px}.bar input{flex:1}
 ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
 li{padding:14px 16px;border-radius:16px;background:var(--card)}li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -376,15 +376,15 @@ del.onclick = () => { if (confirm('Delete this note?')) { ns = ns.filter(n => n 
 q.oninput = render; render();`);
 
 export const STARTERS = [
-  { key: 'water', name: 'Water', emoji: '💧', color: '#2f7cf6', blurb: 'Count glasses. Feeds a widget.', code: water },
-  { key: 'tips', name: 'Tip Split', emoji: '🧾', color: '#1f9d6b', blurb: 'Split a bill fast.', code: tips },
-  { key: 'today', name: 'Today', emoji: '✅', color: '#ff5b2e', blurb: 'A list for today only.', code: today },
-  { key: 'habits', name: 'Habits', emoji: '🔥', color: '#f97316', blurb: 'Tick off days, keep streaks.', code: habits },
-  { key: 'countdown', name: 'Countdown', emoji: '⏳', color: '#d946ef', blurb: 'Days until what’s next.', code: countdown },
-  { key: 'focus', name: 'Focus', emoji: '🍅', color: '#e5484d', blurb: 'A 25-minute focus timer.', code: focus },
-  { key: 'spend', name: 'Spending', emoji: '💸', color: '#16a34a', blurb: 'Log spending, watch a budget.', code: spend },
-  { key: 'tally', name: 'Tally', emoji: '🔢', color: '#0ea5a4', blurb: 'Count anything, fast.', code: tally },
-  { key: 'notes', name: 'Notes', emoji: '📝', color: '#eab308', blurb: 'Quick notes, searchable.', code: notes },
+  { key: 'water', name: 'Water', icon: 'droplet', color: '#2f6fe4', blurb: 'Count glasses. Feeds a widget.', code: water },
+  { key: 'tips', name: 'Tip Split', icon: 'receipt', color: '#178a4e', blurb: 'Split a bill fast.', code: tips },
+  { key: 'today', name: 'Today', icon: 'list-checks', color: '#e4532c', blurb: 'A list for today only.', code: today },
+  { key: 'habits', name: 'Habits', icon: 'flame', color: '#b45309', blurb: 'Tick off days, keep streaks.', code: habits },
+  { key: 'countdown', name: 'Countdown', icon: 'hourglass', color: '#a63fc9', blurb: 'Days until what’s next.', code: countdown },
+  { key: 'focus', name: 'Focus', icon: 'timer', color: '#d93f4c', blurb: 'A 25-minute focus timer.', code: focus },
+  { key: 'spend', name: 'Spending', icon: 'wallet', color: '#0f8a7e', blurb: 'Log spending, watch a budget.', code: spend },
+  { key: 'tally', name: 'Tally', icon: 'hash', color: '#0e7490', blurb: 'Count anything, fast.', code: tally },
+  { key: 'notes', name: 'Notes', icon: 'notebook-pen', color: '#6550e8', blurb: 'Quick notes, searchable.', code: notes },
 ];
 
 export const BLANK = blank;

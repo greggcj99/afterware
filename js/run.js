@@ -1,7 +1,8 @@
 // Afterware runner. One page that becomes any app: the app travels in the URL
 // (#a=...), so each Home Screen icon points at its own app with no server needed.
 import { kv, listByPrefix } from './store.js';
-import { AppHost, pack, unpack, fromFile, iconDataURL } from './runtime.js';
+import { AppHost, pack, unpack, fromFile } from './runtime.js';
+import { iconPNG, iconSVG, iconName } from './icons.js';
 import * as backup from './backup.js';
 
 const $ = (s) => document.querySelector(s);
@@ -9,8 +10,9 @@ const standalone = navigator.standalone === true || matchMedia('(display-mode: s
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-function brand(app) {
-  const icon = iconDataURL(app.emoji, app.color, 180);
+async function brand(app) {
+  const glyph = iconName(app);
+  const icon = await iconPNG(glyph, app.color, 180);
   document.title = app.name;
   $('#appTitle').content = app.name;
   $('#touchIcon').href = icon;
@@ -26,7 +28,11 @@ function brand(app) {
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: app.color,
-    icons: [{ src: iconDataURL(app.emoji, app.color, 512), sizes: '512x512', type: 'image/png', purpose: 'any' }],
+    icons: [
+      { src: await iconPNG(glyph, app.color, 512), sizes: '512x512', type: 'image/png', purpose: 'any' },
+      // White glyph alone, for systems that tint icons themselves.
+      { src: await iconPNG(glyph, app.color, 512, { background: false }), sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
+    ],
   };
   const link = document.createElement('link');
   link.rel = 'manifest';
@@ -36,8 +42,8 @@ function brand(app) {
 }
 
 async function runApp(app, packed) {
-  const icon = brand(app);
-  await kv.set('installed:' + app.id, { id: app.id, name: app.name, emoji: app.emoji, color: app.color, packed, at: Date.now() });
+  const icon = await brand(app);
+  await kv.set('installed:' + app.id, { id: app.id, name: app.name, icon: iconName(app), color: app.color, packed, at: Date.now() });
   const frame = $('#frame');
   frame.hidden = false;
   const host = new AppHost(app.id, {
@@ -112,7 +118,7 @@ async function showLauncher(message) {
     const a = document.createElement('a');
     a.href = '#a=' + r.packed;
     const img = document.createElement('img');
-    img.src = iconDataURL(r.emoji, r.color, 80);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSVG(iconName(r), r.color));
     a.append(img, document.createTextNode(r.name));
     li.append(a);
     $('#recent').append(li);

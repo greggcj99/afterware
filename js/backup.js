@@ -87,7 +87,7 @@ export function appBackup(app, data) {
     format: 'afterware-app-backup',
     version: 1,
     at: Date.now(),
-    app: { id: app.id, name: app.name, emoji: app.emoji, color: app.color, code: app.code },
+    app: { id: app.id, name: app.name, icon: app.icon, color: app.color, code: app.code },
     data: data || {},
   };
 }

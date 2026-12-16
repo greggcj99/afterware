@@ -49,7 +49,9 @@ button { cursor: pointer; }
 .pill { background: var(--bg3); border: 0; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
 .link { background: none; border: 0; color: var(--mute); padding: 6px 4px; font-size: 13px; }
 .badge { background: #e5484d; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 700; }
-.appicon { display: grid; place-items: center; border-radius: 22%; flex: none; color: #fff; background-image: linear-gradient(rgba(255,255,255,.16), rgba(0,0,0,.1)); }
+.appicon { display: block; border-radius: 22.37%; flex: none; overflow: hidden; box-shadow: inset 0 0 0 0.5px rgba(255,255,255,.18); }
+.appicon svg { display: block; width: 100%; height: 100%; }
+.appicon.big { width: 96px; height: 96px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .appicon.sm { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
 
 /* ---------- home ---------- */
@@ -173,3 +175,11 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 .nudge .pill { background: var(--accent); color: var(--accent-fg); }
 #sheetBody h4.sub { margin: 28px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
 #sheetBody .row label.ghost { margin: 0; color: var(--fg); font-size: 16px; font-weight: 400; }
+
+/* icon picker */
+.icon-preview { display: flex; justify-content: center; padding: 6px 0 4px; }
+.glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; max-height: 240px; overflow: auto; padding: 2px; }
+.glyphs button { aspect-ratio: 1; border: 0; border-radius: 12px; background: var(--bg); color: var(--fg); padding: 0; display: grid; place-items: center; }
+.glyphs button svg { width: 44px; height: 44px; }
+.glyphs button svg g { stroke: currentColor; }
+.glyphs button.on { background: var(--fg); color: var(--bg); }

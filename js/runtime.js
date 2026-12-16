@@ -2,6 +2,7 @@
 // origin, so it can never read the builder's storage or your API key), gives it a
 // persistent localStorage bridged to IndexedDB, and packs apps into share links/files.
 import { kv } from './store.js';
+import { iconName, validIcon, validColor, ICON_COLORS } from './icons.js';
 
 /* ---------- metadata ---------- */
 
@@ -15,8 +16,9 @@ export function parseMeta(code) {
     const j = JSON.parse(m[1]);
     const out = {};
     if (typeof j.name === 'string') out.name = j.name.slice(0, 40);
-    if (typeof j.emoji === 'string') out.emoji = [...j.emoji].slice(0, 2).join('');
-    if (typeof j.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(j.color)) out.color = j.color;
+    const icon = validIcon(j.icon) || (typeof j.emoji === 'string' ? iconName({ emoji: j.emoji }) : null);
+    if (icon) out.icon = icon;
+    if (validColor(j.color)) out.color = j.color;
     return out;
   } catch {
     return {};
@@ -140,7 +142,7 @@ function unb64url(str) {
 }
 
 export async function pack(app) {
-  const payload = { v: 1, id: app.id, name: app.name, emoji: app.emoji, color: app.color, code: app.code };
+  const payload = { v: 2, id: app.id, name: app.name, icon: iconName(app), color: app.color, code: app.code };
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   return b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
@@ -153,8 +155,8 @@ export async function unpack(str) {
   return {
     id: String(j.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 24) || 'shared',
     name: String(j.name || 'Untitled').slice(0, 40),
-    emoji: String(j.emoji || '✦'),
-    color: /^#[0-9a-f]{3,8}$/i.test(j.color) ? j.color : '#ff5b2e',
+    icon: validIcon(j.icon) || iconName({ emoji: j.emoji }),
+    color: validColor(j.color) || ICON_COLORS[0],
     code: j.code,
   };
 }
@@ -171,7 +173,7 @@ export async function remixLink(app) {
 // An exported app is a normal, runnable HTML file with a little metadata tag.
 export function toFile(app) {
   const meta = `<meta name="afterware" content='${JSON.stringify({
-    id: app.id, name: app.name, emoji: app.emoji, color: app.color,
+    id: app.id, name: app.name, icon: iconName(app), color: app.color,
   }).replace(/'/g, '&#39;')}'>\n`;
   let html = app.code.replace(FILE_META_RE, '');
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + meta) : meta + html;
@@ -190,32 +192,12 @@ export async function fromFile(file) {
   return {
     id: String(meta.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 24),
     name: String(meta.name || inner.name || file.name.replace(/\.(afterware\.)?html?$/i, '')).slice(0, 40),
-    emoji: meta.emoji || inner.emoji || '✦',
-    color: meta.color || inner.color || '#ff5b2e',
+    icon: validIcon(meta.icon) || inner.icon || iconName({ emoji: meta.emoji }),
+    color: validColor(meta.color) || inner.color || ICON_COLORS[0],
     code,
   };
 }
 
 export function slug(s) {
   return (s || 'app').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app';
-}
-
-/* ---------- icons ---------- */
-
-export function iconDataURL(emoji, color, size = 180) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d');
-  g.fillStyle = color || '#ff5b2e';
-  g.fillRect(0, 0, size, size);
-  const grad = g.createLinearGradient(0, 0, 0, size);
-  grad.addColorStop(0, 'rgba(255,255,255,0.18)');
-  grad.addColorStop(1, 'rgba(0,0,0,0.12)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = `${Math.round(size * 0.56)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  g.fillText(emoji || '✦', size / 2, size * 0.54);
-  return c.toDataURL('image/png');
 }

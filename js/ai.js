@@ -1,6 +1,8 @@
 // Prompt-to-app with Claude. Calls the Claude API straight from this browser with the
 // person's own key. The key is stored only in this browser's localStorage.
 
+import { ICON_NAMES, ICON_COLORS } from './icons.js';
+
 const KEY = 'aw.apiKey';
 const MODEL = 'aw.model';
 const EFFORT = 'aw.effort';
@@ -25,7 +27,10 @@ const SYSTEM = `You are the app maker inside Afterware, a place where people mak
 You write one complete, self-contained HTML document that is the whole app. It runs full screen from the iPhone Home Screen, inside a sandboxed frame.
 
 Rules for every app:
-- The very first line is an HTML comment with the app's metadata: <!-- afterware {"name":"Short Name","emoji":"💧","color":"#2f7cf6"} --> (name at most 20 characters, one emoji, a background colour for the icon).
+- The very first line is an HTML comment with the app's metadata: <!-- afterware {"name":"Short Name","icon":"droplet","color":"#2f6fe4"} -->
+  - name: at most 20 characters.
+  - icon: the one name from this list that best fits the app (never an emoji): ${ICON_NAMES.join(', ')}.
+  - color: one of ${ICON_COLORS.join(', ')}.
 - Everything inline: CSS in <style>, JavaScript in <script>. No external scripts, stylesheets, fonts, images or network requests, so the app works offline.
 - Mobile first: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">, large touch targets, respect env(safe-area-inset-*), no hover-only interactions, font-size of inputs at least 16px.
 - Look native and calm: system-ui font, support light and dark mode with prefers-color-scheme.

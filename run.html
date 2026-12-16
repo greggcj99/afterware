@@ -35,6 +35,8 @@
   #hint .how li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink-2); display: grid; place-items: center; font: 600 13px var(--serif); }
   #hint .key { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 5px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge); font-weight: 600; white-space: nowrap; }
   #hint .hf { padding-top: 10px; font-size: 14px; }
+  #hint .hf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #hint #shareTry { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px var(--sans); color: var(--ink); background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 2px 5px -3px rgba(60,40,20,.22); }
   #hint .hf a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
   #hint.min .how, #hint.min .hf { display: none; }
   /* Points down at Safari's ⋯ button, bottom right on iPhone. */
@@ -76,7 +78,7 @@
     <li>Tap <b>Add to Home Screen</b>. If you don’t see it, tap <b>View More</b> first.</li>
     <li>Keep <b>Open as Web App</b> on, and tap <b>Add</b>.</li>
   </ol>
-  <div class="hf"><a id="remixLink" href="#">Get your own copy in Afterware</a></div>
+  <div class="hf"><button id="shareTry" hidden>Try the share sheet</button><a id="remixLink" href="#">Get your own copy in Afterware</a></div>
 </div>
 <div id="arrow" hidden aria-hidden="true"><svg viewBox="0 0 40 60" width="34" height="52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v48M8 40l12 12 12-12"/></svg></div>
 

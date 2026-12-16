@@ -87,6 +87,13 @@ async function runApp(app, packed) {
       $('#hintSub').textContent = 'Four taps to put it on your Home Screen';
       $('#arrow').hidden = !iPhone;
     };
+    // The share sheet a page opens is the system one for this link. Whether it lists
+    // "Add to Home Screen" (Safari's own sheet does) is to be checked on a real iPhone.
+    if (navigator.share) {
+      const t = $('#shareTry');
+      t.hidden = false;
+      t.onclick = () => navigator.share({ title: app.name, url: location.href }).catch(() => {});
+    }
     $('#hintClose').onclick = () => {
       hint.hidden = true;
       $('#arrow').hidden = true;

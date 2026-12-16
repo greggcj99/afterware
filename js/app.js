@@ -38,7 +38,7 @@ async function findUntouched(code) {
   if (!code) return null;
   return (await allApps()).find((a) => a.code === code && (a.versions?.length || 0) <= 1) || null;
 }
-async function createApp({ name, icon, color, code, prompts = [], remixedFrom = null, reuse = false }) {
+async function createApp({ name, icon, color, code, prompts = [], remixedFrom = null, reuse = false, starter = null, copyOf = null }) {
   if (reuse) {
     const existing = await findUntouched(code);
     if (existing) return existing;
@@ -52,6 +52,8 @@ async function createApp({ name, icon, color, code, prompts = [], remixedFrom = 
     code: code || '',
     prompts,
     remixedFrom,
+    ...(starter ? { starter } : {}),
+    ...(copyOf ? { copyOf } : {}),
     versions: code ? [{ at: Date.now(), code, note: remixedFrom ? 'Remixed from ' + remixedFrom : 'Created' }] : [],
     createdAt: Date.now(),
   };
@@ -144,7 +146,9 @@ function renderStarters() {
     const b = e.target.closest('.starter');
     if (!b) return;
     const s = STARTERS.find((x) => x.key === b.dataset.key);
-    const app = await createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, reuse: true });
+    // A template is a way to get your copy of it, not a new copy on every tap.
+    const mine = (await allApps()).find((a) => starterOf(a) === s.key);
+    const app = mine || (await createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, starter: s.key }));
     location.hash = '#/app/' + app.id;
   };
 }
@@ -207,6 +211,7 @@ function openSettings(why) {
     <p>Last backup: <b>${backup.ago(backup.lastBackup())}</b>. A backup is one file with every app, its versions and its data. Keep it in Files or iCloud Drive.</p>
     <div class="row"><button class="primary" id="sBackup">Back up all</button>
     <label class="ghost" style="justify-content:center">Restore<input type="file" id="sRestore" accept=".json,application/json" hidden></label></div>
+    <div id="sAside"></div>
     <p class="note" style="margin-top:14px">Apps on your Home Screen keep their own data. To back that up, open the app, hold two fingers on the screen, and choose “Back up this app”.</p>
   `);
   backup.isProtected().then((p) => {
@@ -216,6 +221,22 @@ function openSettings(why) {
       : p === false
         ? '<b>Not protected yet.</b> Safari may clear website data you haven’t used for a while. Add Afterware to your Home Screen and keep a backup.'
         : 'This browser can’t say whether storage is protected. Keep a backup.';
+  });
+  listByPrefix('aside:').then((aside) => {
+    aside = aside.filter(Boolean);
+    const el = body.querySelector('#sAside');
+    if (!el || !aside.length) return;
+    el.innerHTML = `<p>${aside.length} extra template cop${aside.length === 1 ? 'y was' : 'ies were'} set aside so each template shows up once. Their data is still here.</p><div class="row"><button class="ghost" id="sAsideBack">Put them back</button></div>`;
+    el.querySelector('#sAsideBack').onclick = async () => {
+      for (const a of aside) {
+        const { asideAt, starter, ...app } = a;
+        await kv.set('app:' + app.id, { ...app, copyOf: 'restored', updatedAt: Date.now() });
+        await kv.del('aside:' + app.id);
+      }
+      closeSheet();
+      toast(`Put back ${aside.length} app${aside.length === 1 ? '' : 's'}`);
+      route();
+    };
   });
   body.querySelector('#sBackup').onclick = backupNow;
   body.querySelector('#sRestore').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) restoreFrom(f); };
@@ -628,7 +649,7 @@ async function menuAction(a) {
     return;
   }
   if (a === 'dup') {
-    const app = await createApp({ name: current.name + ' copy', icon: iconName(current), color: current.color, code: current.code });
+    const app = await createApp({ name: current.name + ' copy', icon: iconName(current), color: current.color, code: current.code, copyOf: current.id });
     closeSheet();
     location.hash = '#/app/' + app.id;
     return;
@@ -659,6 +680,43 @@ async function cleanUp() {
   for (const a of await allApps()) {
     if (!a.code && !a.versions?.length) await kv.del('app:' + a.id);
   }
+  await dedupeStarters();
+}
+
+// Which template an app came from. Older copies weren't tagged, so an app counts as
+// a template copy if it has the template's name and was never remixed, copied or
+// made by Claude.
+const untouched = (a) => (a.versions?.length || 0) <= 1 && !a.prompts?.length && !a.remixedFrom && !a.copyOf;
+function starterOf(a) {
+  if (a.starter) return a.starter;
+  if (a.prompts?.length || a.remixedFrom || a.copyOf) return null;
+  return STARTERS.find((s) => s.name === a.name)?.key || null;
+}
+const hasData = (d) => d && typeof d === 'object' && Object.keys(d).length > 0;
+
+// Earlier versions added a new copy of a template on some taps. Keep one copy of each
+// template on the home screen. Extra copies that were never edited move to
+// "Set aside" in Settings, with their saved data left in place, so nothing is lost.
+async function dedupeStarters() {
+  const groups = {};
+  for (const a of await allApps()) {
+    const k = starterOf(a);
+    if (k) (groups[k] ||= []).push(a);
+  }
+  let moved = 0;
+  for (const list of Object.values(groups)) {
+    if (list.length < 2) continue;
+    const info = await Promise.all(list.map(async (a) => ({ a, edited: untouched(a) ? 0 : 1, data: hasData(await kv.get('data:' + a.id)) ? 1 : 0, home: !!(await kv.get('installed:' + a.id)) })));
+    // Prefer an edited copy, then one with saved data, then the most recent.
+    info.sort((x, y) => (y.edited - x.edited) || (y.data - x.data) || ((y.a.updatedAt || 0) - (x.a.updatedAt || 0)));
+    for (const { a, edited, home } of info.slice(1)) {
+      if (edited || home) continue; // your own changes, or on your Home Screen: never moved
+      await kv.set('aside:' + a.id, { ...a, asideAt: Date.now() });
+      await kv.del('app:' + a.id);
+      moved++;
+    }
+  }
+  return moved;
 }
 
 renderStarters();

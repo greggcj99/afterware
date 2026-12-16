@@ -57,6 +57,7 @@ export async function collectAll() {
     if (k.startsWith('app:') && v?.code) out.apps.push(v);
     else if (k.startsWith('data:') && v) out.data[k.slice(5)] = v;
     else if (k.startsWith('widget:') && v) out.widgets[k.slice(7)] = v;
+    else if (k.startsWith('aside:') && v) (out.aside ||= []).push(v);
   }
   return out;
 }
@@ -79,6 +80,13 @@ export async function restoreAll(b) {
     if (b.data?.[id]) await kv.set('data:' + id, b.data[id]);
     if (b.widgets?.[id]) await kv.set('widget:' + id, b.widgets[id]);
     local ? updated++ : added++;
+  }
+  for (const a of Array.isArray(b.aside) ? b.aside : []) {
+    const id = String(a?.id || '').replace(/[^a-z0-9]/gi, '');
+    if (id && typeof a.code === 'string' && !(await kv.get('app:' + id)) && !(await kv.get('aside:' + id))) {
+      await kv.set('aside:' + id, { ...a, id });
+      if (b.data?.[id] && !(await kv.get('data:' + id))) await kv.set('data:' + id, b.data[id]);
+    }
   }
   return { added, updated, kept };
 }

@@ -265,3 +265,12 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 .v-dots { display: flex; gap: 7px; }
 .v-dots a { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
 .v-dots a.on { background: var(--ink); transform: scale(1.25); }
+
+/* ---------- the store framing ---------- */
+/* The code and console are for people who code; they appear in builder mode. */
+#editor:not(.builder) #tabs, #editor:not(.builder) .consolebar, #editor:not(.builder) #console { display: none !important; }
+@media (min-width: 900px) { #editor:not(.builder) .code-pane { display: none !important; } }
+.cell .row-label small { display: inline; color: var(--ink-2); font: italic 14px var(--serif); margin-left: 6px; }
+.wish { display: block; width: calc(100% - 44px); margin: 16px 22px 0; padding: 14px 16px; border-radius: 6px; text-align: left; }
+.wish b { display: block; font: 600 18px var(--serif); }
+.wish span { color: var(--ink-2); font-size: 15px; }

@@ -1,7 +1,7 @@
 {
   "name": "Afterware",
   "short_name": "Afterware",
-  "description": "Make your own apps for your phone. The end of software.",
+  "description": "Ask for any app and get it. The end of software.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

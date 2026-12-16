@@ -190,7 +190,7 @@ async function showTemplates(key) {
   $('#home').hidden = true;
   $('#editor').hidden = true;
   if (key) return showViewer(key);
-  document.title = 'Templates · Afterware';
+  document.title = 'The shelf · Afterware';
   $('#tplCats').innerHTML = [{ key: 'all', name: 'All' }, ...CATEGORIES]
     .map((c) => `<button class="pill ${c.key === tplCat ? 'on' : ''}" data-cat="${c.key}">${esc(c.name)}</button>`).join('');
   $('#tplCats').onclick = (e) => {
@@ -208,6 +208,11 @@ async function showTemplates(key) {
   lazyPreviews($('#tplGrid'));
 }
 
+$('#wishBtn').onclick = () => {
+  location.hash = '#/';
+  setTimeout(() => $('#makeInput').focus(), 80);
+};
+
 async function showViewer(key) {
   const list = STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat).some((s) => s.key === key)
     ? STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat) : STARTERS;
@@ -218,7 +223,7 @@ async function showViewer(key) {
   $('#vIdent').innerHTML = `${iconHTML(s, 'sm')}<span>${esc(s.name)}</span>`;
   $('#vBlurb').textContent = s.blurb;
   const mine = (await allApps()).find((a) => starterOf(a) === s.key);
-  $('#vUse').textContent = mine ? 'Open yours' : 'Use this';
+  $('#vUse').textContent = mine ? 'Open' : 'Get';
   $('#vUse').onclick = () => useTemplate(s.key);
   const f = $('#vFrame');
   f.setAttribute('sandbox', SANDBOX);
@@ -252,7 +257,7 @@ $('#makeForm').onsubmit = async (e) => {
   e.preventDefault();
   const prompt = $('#makeInput').value.trim();
   if (!prompt) return $('#makeInput').focus();
-  if (!settings.key) return openSettings('Add your Claude API key to make apps from a description. Or tap “Write code instead”.');
+  if (!settings.key) return openSettings('Afterware makes your apps with Claude. Add your Claude API key once, and then ask for anything.');
   const app = await createApp({ name: 'Making…', icon: 'sparkles', code: '', prompts: [prompt] });
   $('#makeInput').value = '';
   pendingPrompt = { id: app.id, prompt }; // openEditor picks this up
@@ -269,6 +274,7 @@ $('#makeInput').addEventListener('input', (e) => {
 
 $('#blankBtn').onclick = async () => {
   const app = await createApp({ code: BLANK, reuse: true });
+  setBuilder(true);
   location.hash = '#/app/' + app.id;
   setTimeout(() => setTab('code'), 50);
 };
@@ -295,7 +301,7 @@ function openSettings(why) {
     ${why ? `<p>${esc(why)}</p>` : ''}
     <label for="sKey">Claude API key</label>
     <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off" value="${esc(settings.key)}">
-    <p class="note">Your key is saved only in this browser and sent only to Anthropic’s API. Get one at platform.claude.com → API keys. Making an app usually costs a few cents.</p>
+    <p class="note">Your key is saved only in this browser and sent only to Anthropic’s API. Get one at platform.claude.com → API keys. Each new app usually costs a few cents.</p>
     <label for="sModel">Model</label>
     <select id="sModel">${MODELS.map((m) => `<option value="${m.id}" ${m.id === settings.model ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
     <label for="sEffort">Effort</label>
@@ -321,7 +327,7 @@ function openSettings(why) {
     aside = aside.filter(Boolean);
     const el = body.querySelector('#sAside');
     if (!el || !aside.length) return;
-    el.innerHTML = `<p>${aside.length} extra template cop${aside.length === 1 ? 'y was' : 'ies were'} set aside so each template shows up once. Their data is still here.</p><div class="row"><button class="ghost" id="sAsideBack">Put them back</button></div>`;
+    el.innerHTML = `<p>${aside.length} extra cop${aside.length === 1 ? 'y was' : 'ies were'} of shelf apps set aside so each shows up once. Their data is still here.</p><div class="row"><button class="ghost" id="sAsideBack">Put them back</button></div>`;
     el.querySelector('#sAsideBack').onclick = async () => {
       for (const a of aside) {
         const { asideAt, starter, ...app } = a;
@@ -388,6 +394,14 @@ function freshFrame() {
 const consoleEl = $('#console');
 let errors = 0;
 
+// Most people just want the app, so the code and console are tucked away. Anyone who
+// wants them turns them on from the ⋯ menu (or by writing an app themselves).
+const builderMode = () => localStorage.getItem('aw.builder') === '1';
+function setBuilder(on) {
+  localStorage.setItem('aw.builder', on ? '1' : '0');
+  $('#editor').classList.toggle('builder', on);
+  if (!on) setTab('preview');
+}
 function setTab(tab) {
   $('#panes').dataset.tab = tab;
   for (const b of $('#tabs').children) b.classList.toggle('on', b.dataset.tab === tab);
@@ -438,6 +452,7 @@ async function openEditor(id) {
   current = app;
   $('#home').hidden = true;
   $('#editor').hidden = false;
+  $('#editor').classList.toggle('builder', builderMode());
   renderIdent();
   codeEl.value = app.code;
   host?.dispose();
@@ -677,6 +692,7 @@ $('#moreBtn').onclick = () => {
       <button data-a="share">Share a link <small>others get their own copy</small></button>
       <button data-a="file">Save as a file <small>for the Files app</small></button>
       <button data-a="versions">Versions <small>${current.versions?.length || 0}</small></button>
+      <button data-a="builder">${builderMode() ? 'Hide the code' : 'Show the code'} <small>for people who code</small></button>
       <button data-a="dup">Duplicate</button>
       <button data-a="reset">Clear this app’s saved data</button>
       <button data-a="delete" class="danger">Delete app</button>
@@ -718,6 +734,11 @@ async function menuAction(a) {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     closeSheet();
     return toast('Saved ' + file.name);
+  }
+  if (a === 'builder') {
+    setBuilder(!builderMode());
+    closeSheet();
+    return;
   }
   if (a === 'versions') {
     const vs = [...(current.versions || [])].reverse();

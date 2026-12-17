@@ -164,10 +164,13 @@ async function showHome() {
   $('#backupNudge').hidden = !apps.length || !backup.backupIsStale(Math.min(...apps.map((a) => a.createdAt || Date.now())));
   $('#nudgeText').textContent = 'Last backup: ' + backup.ago(backup.lastBackup());
   $('#backupRowValue').textContent = apps.length ? backup.ago(backup.lastBackup()) : '';
+  $('#appsTitle').hidden = !apps.length;
   $('#apps').innerHTML = apps
-    .map((a) => `<div class="app-row ${making.has(a.id) ? 'making' : ''}">
+    .map((a) => `<div class="app-card ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being made…' : esc(blurbOf(a))}</small></span></button>
+      <div class="app-actions">
       ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="text-btn add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">Add to Home</button>` : ''}
+      </div>
     </div>`)
     .join('');
   apps.filter((a) => a.code).forEach((a) => linkFor(a));
@@ -875,6 +878,26 @@ async function dedupeStarters() {
 }
 
 renderStarters();
+$('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+// A few requests to show what "any app" means. Tapping one fills the box; it doesn't send.
+const IDEAS = [
+  'Remind me which bin goes out on which week',
+  'Track which plants I watered and when',
+  'A tip jar counter for my coffee cart',
+  'Log my kid’s reading minutes, with a weekly goal',
+  'A packing list that remembers what I forgot last time',
+  'Split rent and utilities between 3 people',
+];
+$('#ideas').innerHTML = IDEAS.sort(() => Math.random() - 0.5).slice(0, 3)
+  .map((t) => `<button type="button" class="idea">${esc(t)}</button>`).join('');
+$('#ideas').onclick = (e) => {
+  const b = e.target.closest('.idea');
+  if (!b) return;
+  const i = $('#makeInput');
+  i.value = b.textContent;
+  i.dispatchEvent(new Event('input'));
+  i.focus();
+};
 cleanUp().then(route);
 listByPrefix('app:').then((a) => a.length && backup.protectStorage());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

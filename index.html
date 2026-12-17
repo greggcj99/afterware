@@ -12,19 +12,32 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <section id="home" class="view">
-  <header class="nav">
-    <div class="nav-titles">
-      <h1>Afterware</h1>
-      <p class="subtitle">Any app you can think of, made for you.</p>
-    </div>
-    <button id="settingsBtn" class="icon" aria-label="Settings">
+  <header class="mast">
+    <div class="mast-bar">
+      <span class="kicker" id="today"></span>
+      <button id="settingsBtn" class="icon" aria-label="Settings">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-    </button>
+      </button>
+    </div>
+    <h1 class="wordmark">Afterware</h1>
+    <p class="tagline">Any app you can think of, <em>made for you.</em></p>
+
+    <form id="makeForm" class="asker">
+      <label class="asker-label" for="makeInput">What do you need?</label>
+      <div class="asker-row">
+        <textarea id="makeInput" rows="2" placeholder="A chore chart that rotates every Sunday…" enterkeyhint="send" aria-label="Ask for an app"></textarea>
+        <button class="send" id="makeBtn" aria-label="Get it">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </form>
+    <div class="ideas" id="ideas" aria-label="Ideas"></div>
   </header>
 
   <div id="backupNudge" class="banner" hidden>
@@ -32,29 +45,26 @@
     <button class="text-btn" id="nudgeBtn">Back up</button>
   </div>
 
-  <div id="apps" class="grid"></div>
+  <h2 class="sec" id="appsTitle"><span>Your apps</span></h2>
+  <div id="apps" class="cards"></div>
   <div id="noApps" class="empty">
-    <p class="empty-title">Nothing here yet.</p>
-    <p>Ask below for any app you wish existed, and it’s made for you in about a minute. Or get one off the shelf. Your apps stay on this phone.</p>
+    <p>Nothing here yet. Ask for something above and it’s ready in about a minute, or take one off the shelf.</p>
   </div>
 
-  <div class="group-head"><h2 class="group-title">On the shelf</h2><a class="text-btn" href="#/templates" id="allTemplates">Browse</a></div>
+  <h2 class="sec"><span>On the shelf</span></h2>
   <div id="starters" class="shelf"></div>
+  <p class="center"><a class="text-btn" href="#/templates" id="allTemplates">Browse the whole shelf</a></p>
 
-  <h2 class="group-title">More</h2>
-  <div class="group">
-    <button class="cell" id="blankBtn"><span class="row-icon" data-glyph="pencil"></span><span class="row-label">Write an app yourself <small>for people who code</small></span><span class="chev"></span></button>
-    <label class="cell"><span class="row-icon" data-glyph="package"></span><span class="row-label">Import an app or backup</span><span class="chev"></span><input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" hidden></label>
-    <button class="cell" id="backupRowBtn"><span class="row-icon" data-glyph="lock"></span><span class="row-label">Back up everything</span><span class="row-value" id="backupRowValue"></span><span class="chev"></span></button>
-  </div>
-  <p class="footnote">Your apps and your Claude API key are stored only in this browser.</p>
-
-  <form id="makeForm" class="composer">
-    <textarea id="makeInput" rows="1" placeholder="Ask for any app…" enterkeyhint="send" aria-label="Ask for an app"></textarea>
-    <button class="send" id="makeBtn" aria-label="Get it">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-    </button>
-  </form>
+  <footer class="foot">
+    <div class="foot-links">
+      <button class="link" id="blankBtn">Write an app yourself</button>
+      <span aria-hidden="true">·</span>
+      <label class="link">Import<input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" hidden></label>
+      <span aria-hidden="true">·</span>
+      <button class="link" id="backupRowBtn">Back up <span id="backupRowValue"></span></button>
+    </div>
+    <p class="footnote">Your apps and your Claude key never leave this phone.</p>
+  </footer>
 </section>
 
 <section id="templates" class="view" hidden>

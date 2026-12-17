@@ -1,8 +1,9 @@
 // Afterware service worker: keeps the builder and the runner working offline.
-const VERSION = 'aw-v21';
+const VERSION = 'aw-v22';
 const SHELL = [
   './', 'index.html', 'run.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/run.js', 'js/store.js', 'js/runtime.js', 'js/ai.js', 'js/starters.js', 'js/icons.js', 'js/glyphs.js', 'js/backup.js',
+  'fonts/fonts.css', 'fonts/fraunces.woff2', 'fonts/fraunces-italic.woff2', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-400-italic.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'fonts/plex-mono-400.woff2', 'fonts/plex-mono-500.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

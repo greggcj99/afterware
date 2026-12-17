@@ -658,3 +658,13 @@ body.has-tabs #toast { bottom: calc(var(--sb) + 92px); }
 @media (prefers-reduced-motion: reduce) { .f-icon .appicon, .f-icon.shaping .f-blank, .f-steps li.now .f-tick { animation: none; } }
 #editor.is-finding #identBtn { visibility: hidden; }
 .f-steps li.now .f-tick { background: none; -webkit-mask: none; mask: none; box-shadow: none; border: 2px solid var(--ink-3); border-top-color: var(--ink); box-sizing: border-box; }
+
+/* ===================== Get button states (aw-v31) ===================== */
+.get { display: inline-grid; place-items: center; min-height: 30px; }
+.get.getting { color: var(--ink); pointer-events: none; }
+.get .ring { display: block; }
+.get .ring .fill { animation: ringfill .75s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes ringfill { to { stroke-dashoffset: 0; } }
+.get.got { animation: settle-btn .35s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes settle-btn { 0% { transform: scale(.86); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .get .ring .fill { animation-duration: .01s; } .get.got { animation: none; } }

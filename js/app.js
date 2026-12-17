@@ -204,7 +204,7 @@ function storeRow(s, owned) {
 }
 function storeClick(e) {
   const g = e.target.closest('[data-get]');
-  if (g) return useTemplate(g.dataset.get);
+  if (g) return getFlow(g, g.dataset.get);
   const r = e.target.closest('[data-key]');
   if (r) location.hash = '#/templates/' + r.dataset.key;
 }
@@ -237,12 +237,37 @@ function renderStore(apps) {
 }
 
 // A template is a way to get your copy of it, not a new copy on every tap.
-async function useTemplate(key) {
+async function getTemplate(key) {
   const s = STARTERS.find((x) => x.key === key);
-  if (!s) return;
+  if (!s) return null;
   const mine = (await allApps()).find((a) => starterOf(a) === s.key);
-  const app = mine || (await createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, starter: s.key }));
-  location.hash = '#/app/' + app.id;
+  return mine || createApp({ name: s.name, icon: s.icon, color: s.color, code: s.code, starter: s.key });
+}
+async function useTemplate(key) {
+  const app = await getTemplate(key);
+  if (app) location.hash = '#/app/' + app.id;
+}
+
+// Get works like a store: the button turns into a filling ring, then into Open, and
+// you stay where you were. Open (or the app page's Get) goes into the app.
+const RING = '<svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="2.2"/><circle class="fill" cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 10 10)"/></svg>';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function getFlow(btn, key, { open = false } = {}) {
+  if (btn.classList.contains('getting')) return;
+  if (ownedKeys.has(key)) return useTemplate(key);
+  const name = STARTERS.find((x) => x.key === key)?.name || 'app';
+  btn.classList.add('getting');
+  btn.setAttribute('aria-label', 'Getting ' + name);
+  btn.innerHTML = RING;
+  const [app] = await Promise.all([getTemplate(key), new Promise((r) => setTimeout(r, reduceMotion ? 0 : 750))]);
+  ownedKeys.add(key);
+  document.querySelectorAll(`[data-get="${key}"], #vUse[data-key="${key}"]`).forEach((b) => {
+    b.classList.remove('getting');
+    b.classList.add('got');
+    b.textContent = 'Open';
+    b.setAttribute('aria-label', 'Open ' + name);
+  });
+  if (open && app) setTimeout(() => (location.hash = '#/app/' + app.id), reduceMotion ? 0 : 350);
 }
 
 /* ---------- template gallery ---------- */
@@ -302,7 +327,10 @@ async function showViewer(key) {
   $('#vBlurb').textContent = s.blurb;
   const mine = (await allApps()).find((a) => starterOf(a) === s.key);
   $('#vUse').textContent = mine ? 'Open' : 'Get';
-  $('#vUse').onclick = () => useTemplate(s.key);
+  $('#vUse').className = 'get';
+  $('#vUse').dataset.key = s.key;
+  if (mine) ownedKeys.add(s.key);
+  $('#vUse').onclick = () => getFlow($('#vUse'), s.key, { open: true });
   const f = $('#vFrame');
   f.setAttribute('sandbox', SANDBOX);
   if (f.dataset.key !== s.key) { f.dataset.key = s.key; f.srcdoc = previewDoc(s); }

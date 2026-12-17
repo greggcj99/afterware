@@ -166,13 +166,14 @@ async function showHome() {
   $('#backupRowValue').textContent = apps.length ? backup.ago(backup.lastBackup()) : '';
   $('#appsTitle').hidden = !apps.length;
   $('#apps').innerHTML = apps
-    .map((a) => `<div class="app-card ${making.has(a.id) ? 'making' : ''}">
+    .map((a) => `<div class="arow mine ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being found…' : esc(blurbOf(a))}</small></span></button>
       <div class="app-actions">
-      ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="text-btn add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">Add to Home</button>` : ''}
+      ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="get add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">Add to Home</button>` : ''}
       </div>
     </div>`)
     .join('');
+  renderStore(apps);
   apps.filter((a) => a.code).forEach((a) => linkFor(a));
   $('#apps').onclick = async (e) => {
     const add = e.target.closest('[data-add]');
@@ -184,13 +185,44 @@ async function showHome() {
   };
 }
 
-function renderStarters() {
-  $('#starters').innerHTML = STARTERS.map(templateCard).join('');
+// The store front: an app of the day, then each shelf as swipeable pages of three rows.
+function storeRow(s, owned) {
+  return `<div class="arow starter" data-key="${s.key}">
+    <button class="tile">${iconHTML(s)}<span class="app-name"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span></button>
+    <button class="get" data-get="${s.key}" aria-label="${owned ? 'Open' : 'Get'} ${esc(s.name)}">${owned ? 'Open' : 'Get'}</button>
+  </div>`;
+}
+function storeClick(e) {
+  const g = e.target.closest('[data-get]');
+  if (g) return useTemplate(g.dataset.get);
+  const r = e.target.closest('[data-key]');
+  if (r) location.hash = '#/templates/' + r.dataset.key;
+}
+function renderStore(apps) {
+  const owned = new Set(apps.map(starterOf).filter(Boolean));
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const f = STARTERS[day % STARTERS.length];
+  const cat = CATEGORIES.find((c) => c.key === f.cat)?.name || '';
+  $('#feature').innerHTML = `<div class="feature" data-key="${f.key}" style="--c:${f.color}">
+    <div class="feature-copy">
+      <span class="feature-kicker">App of the day</span>
+      <h2>${esc(f.name)}</h2>
+      <p>${esc(f.blurb)}</p>
+    </div>
+    <span class="tcard-shot feature-shot"><iframe data-key="${f.key}" tabindex="-1" aria-hidden="true" sandbox="${SANDBOX}"></iframe></span>
+    <div class="feature-foot">${iconHTML(f, 'sm')}<span><b>${esc(f.name)}</b><small>${esc(cat)}</small></span>
+      <button class="get" data-get="${f.key}">${owned.has(f.key) ? 'Open' : 'Get'}</button></div>
+  </div>`;
+  $('#feature').onclick = storeClick;
+  $('#starters').innerHTML = CATEGORIES.map((c) => `
+    <div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/templates" data-cat="${c.key}">See all</a></div>
+    <div class="rowpages">${STARTERS.filter((s) => s.cat === c.key).map((s) => storeRow(s, owned.has(s.key))).join('')}</div>`).join('');
   $('#starters').onclick = (e) => {
-    const b = e.target.closest('.tcard');
-    if (b) location.hash = '#/templates/' + b.dataset.key;
+    const a = e.target.closest('a[data-cat]');
+    if (a) { tplCat = a.dataset.cat; return; }
+    storeClick(e);
   };
-  lazyPreviews($('#starters'));
+  lazyPreviews($('#feature'));
 }
 
 // A template is a way to get your copy of it, not a new copy on every tap.
@@ -207,12 +239,6 @@ async function useTemplate(key) {
 // Each card shows the template actually running, shrunk down. Previews start with no
 // saved data and can't save any (nothing listens to their storage messages).
 const previewDoc = (s) => buildSrcdoc(s.code, 'preview' + s.key, {});
-function templateCard(s) {
-  return `<button class="tcard starter" data-key="${s.key}" style="--c:${s.color}">
-    <span class="tcard-shot"><iframe data-key="${s.key}" tabindex="-1" aria-hidden="true" sandbox="${SANDBOX}"></iframe></span>
-    <span class="tcard-meta">${iconHTML(s, 'sm')}<span><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span></span>
-  </button>`;
-}
 // Nine small previews are cheap, and loading them all at once avoids blank cards
 // when the shelf is scrolled while hidden. They are staggered so the page stays quick.
 function lazyPreviews(root) {
@@ -240,12 +266,9 @@ async function showTemplates(key) {
     showTemplates();
   };
   const list = STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat);
-  $('#tplGrid').innerHTML = list.map(templateCard).join('');
-  $('#tplGrid').onclick = (e) => {
-    const b = e.target.closest('.tcard');
-    if (b) location.hash = '#/templates/' + b.dataset.key;
-  };
-  lazyPreviews($('#tplGrid'));
+  const owned = new Set((await allApps()).map(starterOf).filter(Boolean));
+  $('#tplGrid').innerHTML = list.map((s) => storeRow(s, owned.has(s.key)).replace('class="arow starter"', 'class="arow tcard"')).join('');
+  $('#tplGrid').onclick = storeClick;
 }
 
 $('#wishBtn').onclick = () => {
@@ -877,7 +900,6 @@ async function dedupeStarters() {
   return moved;
 }
 
-renderStarters();
 $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 // A few requests to show what "any app" means. Tapping one fills the box; it doesn't send.
 const IDEAS = [
@@ -889,12 +911,12 @@ const IDEAS = [
   'Split rent and utilities between 3 people',
 ];
 $('#ideas').innerHTML = IDEAS.sort(() => Math.random() - 0.5).slice(0, 3)
-  .map((t) => `<button type="button" class="idea">${esc(t)}</button>`).join('');
+  .map((t) => `<button type="button" class="idea"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>${esc(t)}</span></button>`).join('');
 $('#ideas').onclick = (e) => {
   const b = e.target.closest('.idea');
   if (!b) return;
   const i = $('#makeInput');
-  i.value = b.textContent;
+  i.value = b.textContent.trim();
   i.dispatchEvent(new Event('input'));
   i.focus();
 };

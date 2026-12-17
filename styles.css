@@ -566,3 +566,36 @@ html { -webkit-tap-highlight-color: transparent; }
 /* empty state sits under its own heading */
 #noApps.empty { margin-top: 6px; }
 #apps .arow.mine .app-actions { justify-content: flex-start; }
+
+/* ===================== Tab bar (aw-v28) ===================== */
+#tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; gap: 4px;
+  padding: 6px 12px calc(var(--sb) + 6px); background: var(--grain), var(--card); background-size: 180px 180px, auto;
+  box-shadow: 0 -.5px 0 var(--edge), 0 -8px 20px -16px rgba(60, 40, 20, .5); }
+#tabbar a { flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; border-radius: 8px;
+  color: var(--ink-2); text-decoration: none; font: 500 12px/1 var(--sans); letter-spacing: .01em; transition: color .12s, transform .08s; }
+#tabbar a.on { color: var(--ink); }
+#tabbar a.on span { font-weight: 600; }
+#tabbar a.on svg { stroke-width: 2.3; }
+#tabbar a:active { transform: scale(.94); }
+body.has-tabs #home, body.has-tabs #mine, body.has-tabs #templates { padding-bottom: calc(var(--sb) + 96px); }
+body.has-tabs #toast { bottom: calc(var(--sb) + 92px); }
+
+/* Your apps page */
+#mine { max-width: 680px; margin: 0 auto; }
+#mine #apps.rows { margin-top: 14px; }
+#mine #noApps.empty { margin-top: 18px; }
+#mine #noApps .center { text-align: left; margin-top: 4px; }
+.tools { margin: 4px 20px 0; }
+.tool { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: .5px solid var(--rule); padding: 13px 0; color: var(--ink); cursor: pointer; }
+.tool:last-child { border-bottom: 0; }
+.tool b { display: block; font: 600 16px/1.25 var(--sans); }
+.tool small { display: block; margin-top: 2px; font: 400 14px/1.35 var(--sans); color: var(--ink-2); }
+.tool:active { background: rgba(35, 32, 27, .05); }
+#mine .footnote { text-align: left; margin: 18px 0 0; }
+
+/* the Shelf is a tab now: title sits where the back button was */
+#templates .top { padding-left: 20px; padding-top: calc(var(--st) + 18px); }
+#templates .top-title { margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -.025em; font-variation-settings: "SOFT" 100, "WONK" 1; }
+.tpl-intro { text-wrap: pretty; }
+#tabbar a { position: relative; }
+#tabbar a.dot::after { content: ""; position: absolute; top: 4px; left: calc(50% + 9px); width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }

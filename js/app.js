@@ -112,13 +112,22 @@ async function route() {
   }
   const m = h.match(/^#\/app\/([a-z0-9]+)/i);
   const t = h.match(/^#\/templates(?:\/([a-z0-9]+))?/i);
+  const mine = /^#\/mine/.test(h);
+  // The tab bar shows on the three tab pages, and back buttons return to the last one.
+  const tab = m || (t && t[1]) ? null : mine ? 'mine' : t ? 'shelf' : 'store';
+  if (tab) lastTab = { mine: '#/mine', shelf: '#/templates', store: '#/' }[tab];
+  $('#tabbar').hidden = !tab;
+  document.body.classList.toggle('has-tabs', !!tab);
+  $('#tabbar').querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  $('#vBack').setAttribute('href', lastTab);
   $('#templates').hidden = !t || !!t[1];
   $('#viewer').hidden = !t || !t[1];
   if (!t || !t[1]) $('#vFrame').srcdoc = '';
   if (m) return openEditor(m[1]);
   if (t) return showTemplates(t[1]);
-  return showHome();
+  return showHome(mine ? 'mine' : 'store');
 }
+let lastTab = '#/';
 addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
@@ -153,18 +162,21 @@ function blurbOf(a) {
   return p ? p.charAt(0).toUpperCase() + p.slice(1) : 'Found by you';
 }
 
-async function showHome() {
+async function showHome(tab = 'store') {
   await leaveEditor();
   $('#editor').hidden = true;
   $('#templates').hidden = true;
   $('#viewer').hidden = true;
-  $('#home').hidden = false;
-  document.title = 'Afterware';
+  $('#home').hidden = tab !== 'store';
+  $('#mine').hidden = tab !== 'mine';
+  document.title = tab === 'mine' ? 'Your apps · Afterware' : 'Afterware';
   const apps = await allApps();
+  $('#mineCount').textContent = apps.length ? apps.length + (apps.length === 1 ? ' app' : ' apps') + ' on this phone' : 'On this phone';
   $('#noApps').hidden = apps.length > 0;
   $('#backupNudge').hidden = !apps.length || !backup.backupIsStale(Math.min(...apps.map((a) => a.createdAt || Date.now())));
+  $('#tabbar [data-tab=mine]').classList.toggle('dot', !$('#backupNudge').hidden);
   $('#nudgeText').textContent = 'Last backup: ' + backup.ago(backup.lastBackup());
-  $('#backupRowValue').textContent = apps.length ? backup.ago(backup.lastBackup()) : '';
+  $('#backupRowValue').textContent = backup.ago(backup.lastBackup());
   $('#apps').innerHTML = apps
     .map((a) => `<div class="arow mine ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being found…' : esc(blurbOf(a))}</small></span></button>
@@ -251,6 +263,7 @@ let tplCat = 'all';
 async function showTemplates(key) {
   await leaveEditor();
   $('#home').hidden = true;
+  $('#mine').hidden = true;
   $('#editor').hidden = true;
   if (key) return showViewer(key);
   document.title = 'The shelf · Afterware';
@@ -413,7 +426,7 @@ function openSettings(why) {
   };
   body.querySelector('#sClear').onclick = () => { settings.key = ''; closeSheet(); toast('Key removed'); };
 }
-$('#settingsBtn').onclick = () => openSettings();
+$('#settingsBtn').onclick = $('#mineSettingsBtn').onclick = () => openSettings();
 
 async function backupNow() {
   const all = await backup.collectAll();
@@ -423,7 +436,7 @@ async function backupNow() {
   backup.markBackedUp();
   closeSheet();
   toast(`Backed up ${all.apps.length} app${all.apps.length === 1 ? '' : 's'}`);
-  if (!current) showHome();
+  if (!current) route();
 }
 
 async function restoreFrom(file) {
@@ -431,7 +444,7 @@ async function restoreFrom(file) {
     const r = await backup.restoreAll(await backup.readJSON(file));
     closeSheet();
     toast(`Restored: ${r.added} new, ${r.updated} updated` + (r.kept ? `, ${r.kept} already up to date` : ''));
-    if (current) location.hash = '#/'; else showHome();
+    if (current) location.hash = '#/mine'; else route();
   } catch {
     toast('That file is not an Afterware backup');
   }
@@ -515,6 +528,7 @@ async function openEditor(id) {
   if (current?.id !== id) await leaveEditor();
   current = app;
   $('#home').hidden = true;
+  $('#mine').hidden = true;
   $('#editor').hidden = false;
   $('#editor').classList.toggle('builder', builderMode());
   linkFor(app);
@@ -579,7 +593,7 @@ codeEl.addEventListener('keydown', (e) => {
   }
 });
 
-$('#backBtn').onclick = () => { location.hash = '#/'; };
+$('#backBtn').onclick = () => { location.hash = lastTab; };
 
 /* ---------- AI ---------- */
 
@@ -848,7 +862,7 @@ async function menuAction(a) {
     current = null;
     await Promise.all([kv.del('app:' + id), kv.del('data:' + id), kv.del('widget:' + id)]);
     closeSheet();
-    location.hash = '#/';
+    location.hash = '#/mine';
   }
 }
 

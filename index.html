@@ -42,37 +42,39 @@
 
   <div id="feature"></div>
 
+  <div id="starters"></div>
+  <p class="center"><a class="more-link" href="#/templates" id="allTemplates">See the whole shelf</a></p>
+
+</section>
+
+<section id="mine" class="view" hidden>
+  <header class="store-head">
+    <div class="store-head-text"><span class="kicker" id="mineCount"></span><h1 class="store-title">Your apps</h1></div>
+    <button id="mineSettingsBtn" class="icon" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </header>
   <div id="backupNudge" class="banner" hidden>
     <div class="banner-text"><b>Back up your apps</b><span id="nudgeText"></span></div>
     <button class="text-btn" id="nudgeBtn">Back up</button>
   </div>
-
-  <div class="sec-head" id="appsTitle"><h2>Your apps</h2></div>
   <div id="apps" class="rows"></div>
   <div id="noApps" class="empty">
-    <p>Nothing here yet. Search above for anything you need, or get one from the shelf below.</p>
+    <p>Nothing here yet. Ask for anything in the Store, or get one from the Shelf.</p>
+    <p class="center"><a class="more-link" href="#/">Go to the Store</a></p>
   </div>
 
-  <div id="starters"></div>
-  <p class="center"><a class="more-link" href="#/templates" id="allTemplates">See the whole shelf</a></p>
-
-  <footer class="foot">
-    <div class="foot-links">
-      <button class="link" id="blankBtn">Write an app yourself</button>
-      <span aria-hidden="true">·</span>
-      <label class="link">Import<input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" hidden></label>
-      <span aria-hidden="true">·</span>
-      <button class="link" id="backupRowBtn">Back up <span id="backupRowValue"></span></button>
-    </div>
-    <p class="footnote">Your apps and your Claude key never leave this phone.</p>
-  </footer>
+  <div class="sec-head"><h2>Keep them safe</h2></div>
+  <div class="tools">
+    <button class="tool" id="backupRowBtn"><b>Back up everything</b><small>One file with every app and its data. Last backup: <span id="backupRowValue">never</span></small></button>
+    <label class="tool"><b>Import a file</b><small>An app file or an Afterware backup</small><input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" hidden></label>
+    <button class="tool" id="blankBtn"><b>Write an app yourself</b><small>Start from a blank page of code</small></button>
+  </div>
+  <p class="footnote">Your apps and your Claude key never leave this phone.</p>
 </section>
 
 <section id="templates" class="view" hidden>
   <header class="top">
-    <a href="#/" class="icon" aria-label="Back" id="tplBack">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
-    </a>
     <h1 class="top-title">The shelf</h1>
   </header>
   <p class="tpl-intro">Apps nobody else sells. Try any of them, get the ones you like, and ask for changes once they’re yours.</p>
@@ -102,6 +104,8 @@
     <button class="icon" id="vNext" aria-label="Next app"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>
 </section>
+
+<nav id="tabbar" aria-label="Sections"><a href="#/" data-tab="store"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>Store</span></a><a href="#/templates" data-tab="shelf"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="4.5" y="5" width="4" height="15" rx="1"/><rect x="9.5" y="8" width="4" height="12" rx="1"/><path d="M14.8 9.4l3.4-.9 2.8 10.6-3.4.9z"/></svg><span>Shelf</span></a><a href="#/mine" data-tab="mine"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Your apps</span></a></nav>
 
 <section id="editor" class="view" hidden>
   <header class="top ed-top">

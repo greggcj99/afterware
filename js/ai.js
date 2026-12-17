@@ -40,6 +40,12 @@ Rules for every app:
 Reply with only the HTML document. No Markdown fences and no explanation.`;
 
 let sdk;
+// Checks a key without spending anything: listing models is free.
+export async function checkKey(key) {
+  sdk ??= (await import('../vendor/anthropic.js')).Anthropic;
+  const c = new sdk({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 0 });
+  await c.models.list({ limit: 1 });
+}
 async function client() {
   if (!settings.key) throw new Error('Add your Claude API key in Settings first.');
   sdk ??= (await import('../vendor/anthropic.js')).Anthropic;

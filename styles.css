@@ -708,3 +708,34 @@ body.has-tabs #toast { bottom: calc(var(--sb) + 92px); }
 .u-quote { margin: 4px 0 0 !important; font: italic 400 15px/1.4 var(--serif) !important; color: var(--ink) !important; }
 .updates .get { margin-top: 10px; padding: 8px 12px; font-size: 12.5px; }
 .u-now { display: inline-block; margin-top: 8px; font: 500 13px var(--sans); color: var(--ink-2); }
+
+/* ===================== First run (aw-v34) ===================== */
+#welcome { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(var(--st) + 60px) 28px calc(var(--sb) + 28px); background: var(--grain), radial-gradient(circle, var(--dot) 1px, transparent 1.3px), var(--paper);
+  background-size: 180px 180px, 22px 22px, auto; transition: opacity .25s; }
+#welcome.out { opacity: 0; }
+.w-card { max-width: 420px; margin: 0 auto; width: 100%; animation: wIn .35s ease; }
+@keyframes wIn { from { opacity: 0; transform: translateY(8px); } }
+.w-mark { width: 92px; height: 92px; border-radius: 22.37%; display: grid; place-items: center; color: var(--paper); margin-bottom: 30px;
+  background: var(--grain), var(--ink); background-size: 180px 180px, auto; box-shadow: 0 1px 0 rgba(60,40,20,.1), 0 10px 24px -12px rgba(40,25,10,.6); }
+.w-card .kicker { display: block; font: 500 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.w-card h1 { margin: 8px 0 0; font: 600 40px/1.05 var(--serif); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -.025em; }
+.w-card p { margin: 14px 0 0; font: 400 18px/1.5 var(--sans); color: var(--ink-2); }
+.w-foot { max-width: 420px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.w-foot .primary { width: 100%; }
+.w-foot .link { background: none; border: 0; font: 500 15px var(--sans); color: var(--ink-2); padding: 6px; }
+@media (prefers-reduced-motion: reduce) { .w-card { animation: none; } }
+
+/* Connect Claude */
+.connect { list-style: none; counter-reset: c; margin: 14px 0 18px; padding: 0; }
+.connect li { counter-increment: c; position: relative; padding: 12px 0 14px 40px; border-bottom: .5px solid var(--rule); }
+.connect li::before { content: counter(c); position: absolute; left: 0; top: 11px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 14px var(--sans); color: var(--paper); background: var(--ink); }
+.connect b { display: block; font: 600 16px var(--sans); }
+.connect span { display: block; margin-top: 3px; font: 400 14.5px/1.4 var(--sans); color: var(--ink-2); }
+.connect span.good { color: #1e7a45; font-weight: 600; }
+.connect span.bad { color: var(--danger); font-weight: 600; }
+.connect a.get { display: inline-grid; margin-top: 10px; text-decoration: none; text-transform: none; letter-spacing: .01em; font-size: 14px; padding: 8px 12px; }
+.paste-row { display: flex; gap: 8px; margin-top: 8px; }
+.paste-row input { flex: 1; min-width: 0; }
+.paste-row .get { text-transform: none; letter-spacing: .01em; font-size: 14px; padding: 0 14px; }

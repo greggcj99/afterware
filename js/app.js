@@ -1,7 +1,7 @@
 // Afterware builder.
 import { kv, listByPrefix, uid } from './store.js';
 import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile, buildSrcdoc, SANDBOX } from './runtime.js';
-import { generate, settings, MODELS, friendlyError } from './ai.js';
+import { generate, settings, MODELS, friendlyError, checkKey } from './ai.js';
 import { STARTERS, CATEGORIES, BLANK } from './starters.js';
 import * as backup from './backup.js';
 import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
@@ -376,7 +376,7 @@ $('#makeForm').onsubmit = async (e) => {
   e.preventDefault();
   const prompt = $('#makeInput').value.trim();
   if (!prompt) return $('#makeInput').focus();
-  if (!settings.key) return openSettings('Afterware finds your apps with Claude. Add your Claude API key once, and then ask for anything.');
+  if (!settings.key) return openConnect(() => $('#makeForm').requestSubmit());
   const app = await createApp({ name: 'Finding…', icon: 'sparkles', code: '', prompts: [prompt] });
   $('#makeInput').value = '';
   renderSearch();
@@ -466,6 +466,74 @@ $('#importFile').onchange = async (e) => {
     toast('Could not read that file');
   }
 };
+
+/* ---------- first run ---------- */
+
+// Three cards the first time someone opens Afterware.
+const WELCOME = [
+  { t: 'Any app you can think of', p: 'Afterware is a store of small, oddly specific apps, for the things no big app does quite right.', g: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>' },
+  { t: 'Found for you', p: 'Search the shelf first. If nothing fits, describe what you need and Claude finds you a new one in about a minute.', g: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>' },
+  { t: 'Yours, on this phone', p: 'No account. Your apps and everything in them stay on this phone. Put them on your Home Screen and back them up to Files.', g: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>' },
+];
+function showWelcome() {
+  if (localStorage.getItem('aw.welcomed')) return;
+  const w = document.createElement('div');
+  w.id = 'welcome';
+  w.setAttribute('role', 'dialog');
+  w.setAttribute('aria-label', 'Welcome to Afterware');
+  let i = 0;
+  const draw = () => {
+    const c = WELCOME[i];
+    w.innerHTML = `<div class="w-card">
+      <div class="w-mark"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${c.g}</svg></div>
+      <span class="kicker">${i === 0 ? 'Welcome to Afterware' : `${i + 1} of ${WELCOME.length}`}</span>
+      <h1>${c.t}</h1><p>${c.p}</p></div>
+      <div class="w-foot"><div class="v-dots">${WELCOME.map((_, j) => `<a class="${j === i ? 'on' : ''}"></a>`).join('')}</div>
+      <button class="primary" id="wNext">${i < WELCOME.length - 1 ? 'Next' : 'Start browsing'}</button>
+      ${i < WELCOME.length - 1 ? '<button class="link" id="wSkip">Skip</button>' : ''}</div>`;
+    w.querySelector('#wNext').onclick = () => (i < WELCOME.length - 1 ? (i++, draw()) : done());
+    w.querySelector('#wSkip')?.addEventListener('click', done);
+  };
+  const done = () => { localStorage.setItem('aw.welcomed', '1'); w.classList.add('out'); setTimeout(() => w.remove(), 250); };
+  draw();
+  document.body.append(w);
+}
+
+// The Claude key step, shown the first time someone asks for a new app.
+function openConnect(then) {
+  const body = openSheet('Connect Claude', `
+    <p>Afterware asks Claude to find new apps. Claude needs a key from your own Anthropic account. Each new app usually costs a few cents.</p>
+    <ol class="connect">
+      <li><b>Get a key</b><span>Sign in at platform.claude.com, open API keys, and create one.</span>
+        <a class="get" href="https://platform.claude.com/" target="_blank" rel="noopener">Open platform.claude.com</a></li>
+      <li><b>Paste it here</b>
+        <div class="paste-row"><input type="password" id="cKey" placeholder="sk-ant-…" autocomplete="off" aria-label="Claude API key"><button class="get" id="cPaste" type="button">Paste</button></div></li>
+      <li><b>Check it works</b><span id="cMsg">Checking is free. Nothing is charged.</span></li>
+    </ol>
+    <button class="primary" id="cGo" style="width:100%">Check and continue</button>
+    <p class="note">The key is saved only in this browser and sent only to Anthropic. You can change it in Settings.</p>`);
+  const input = body.querySelector('#cKey');
+  if (!navigator.clipboard?.readText) body.querySelector('#cPaste').hidden = true;
+  body.querySelector('#cPaste').onclick = async () => { try { input.value = (await navigator.clipboard.readText()).trim(); } catch {} input.focus(); };
+  body.querySelector('#cGo').onclick = async () => {
+    const key = input.value.trim();
+    const msg = body.querySelector('#cMsg');
+    msg.className = '';
+    if (!key) { msg.textContent = 'Paste your key first.'; msg.className = 'bad'; return input.focus(); }
+    const go = body.querySelector('#cGo');
+    go.disabled = true; go.textContent = 'Checking…';
+    try {
+      await checkKey(key);
+      settings.key = key;
+      msg.textContent = 'It works.'; msg.className = 'good';
+      setTimeout(() => { closeSheet(); toast('Claude is connected'); then?.(); }, 500);
+    } catch (e) {
+      msg.textContent = e?.status === 401 ? 'That key wasn’t accepted. Check you copied all of it.' : friendlyError(e);
+      msg.className = 'bad';
+      go.disabled = false; go.textContent = 'Check and continue';
+    }
+  };
+}
 
 /* ---------- settings ---------- */
 
@@ -774,7 +842,7 @@ $('#fCancel').onclick = async () => {
 
 async function runAI(prompt, fresh = false) {
   if (!current) return;
-  if (!settings.key) return openSettings('Add your Claude API key to find and change apps by describing them.');
+  if (!settings.key) return openConnect(() => runAI(prompt, fresh));
   if (job) return toast('Already working on it');
   const appId = current.id;
   const app = await getApp(appId);
@@ -1126,5 +1194,6 @@ $('#ideas').onclick = (e) => {
   i.focus();
 };
 cleanUp().then(route);
+showWelcome();
 listByPrefix('app:').then((a) => a.length && backup.protectStorage());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

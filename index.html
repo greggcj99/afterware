@@ -33,17 +33,21 @@
     <div class="asker-row">
       <svg class="finder-glyph" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <textarea id="makeInput" rows="1" placeholder="Find any app…" enterkeyhint="search" aria-label="Find an app"></textarea>
-      <button class="send" id="makeBtn" aria-label="Find it">
+      <button type="button" class="clear" id="clearBtn" aria-label="Clear" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      <button class="send" id="makeBtn" aria-label="Find a new one">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
   </form>
   <div class="ideas" id="ideas" aria-label="Try asking"></div>
+  <div id="results" class="results" hidden aria-live="polite"></div>
 
   <div id="feature"></div>
 
+  <div id="storeBody">
   <div id="starters"></div>
   <p class="center"><a class="more-link" href="#/templates" id="allTemplates">See the whole shelf</a></p>
+  </div>
 
 </section>
 

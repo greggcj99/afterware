@@ -210,6 +210,8 @@ function storeClick(e) {
 }
 function renderStore(apps) {
   const owned = new Set(apps.map(starterOf).filter(Boolean));
+  ownedKeys = owned;
+  renderSearch();
   const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   const f = STARTERS[day % STARTERS.length];
   const cat = CATEGORIES.find((c) => c.key === f.cat)?.name || '';
@@ -336,17 +338,71 @@ $('#makeForm').onsubmit = async (e) => {
   if (!settings.key) return openSettings('Afterware finds your apps with Claude. Add your Claude API key once, and then ask for anything.');
   const app = await createApp({ name: 'Finding…', icon: 'sparkles', code: '', prompts: [prompt] });
   $('#makeInput').value = '';
+  renderSearch();
   pendingPrompt = { id: app.id, prompt }; // openEditor picks this up
   location.hash = '#/app/' + app.id;
 };
 $('#makeInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#makeForm').requestSubmit(); }
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  e.preventDefault();
+  // With shelf matches on screen, Enter just shows them; asking Claude is the explicit last row.
+  if (shelfMatches(e.target.value).length) e.target.blur();
+  else $('#makeForm').requestSubmit();
 });
 $('#makeInput').addEventListener('input', (e) => {
   const t = e.target;
   t.style.height = 'auto';
   t.style.height = Math.min(120, t.scrollHeight) + 'px';
+  renderSearch();
 });
+$('#clearBtn').onclick = () => {
+  const i = $('#makeInput');
+  i.value = '';
+  i.dispatchEvent(new Event('input'));
+  i.focus();
+};
+
+// Search looks on the shelf first, as you type. Asking Claude for a new app is the last row.
+const STOP = new Set('a an and app apps the for my me to of that with which what when where i in on it is be can do get want need some keep track tracks'.split(' '));
+const words = (t) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
+function shelfMatches(q) {
+  const qs = words(q);
+  if (!qs.length) return [];
+  return STARTERS.map((s) => {
+    const name = words(s.name), rest = words([s.blurb, s.tags || '', CATEGORIES.find((c) => c.key === s.cat)?.name || ''].join(' '));
+    let score = 0;
+    for (const w of qs) {
+      const hit = (list) => list.some((x) => x === w || (w.length > 3 && (x.startsWith(w) || w.startsWith(x.slice(0, Math.max(4, x.length - 2))))));
+      if (hit(name)) score += 3; else if (hit(rest)) score += 1;
+    }
+    return { s, score };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).map((x) => x.s);
+}
+let ownedKeys = new Set();
+function renderSearch() {
+  const q = $('#makeInput').value.trim();
+  const on = q.length > 0;
+  $('#clearBtn').hidden = !on;
+  $('#ideas').hidden = on;
+  $('#feature').hidden = on;
+  $('#storeBody').hidden = on;
+  $('#results').hidden = !on;
+  if (!on) return;
+  const found = shelfMatches(q).slice(0, 5);
+  $('#results').innerHTML = (found.length
+    ? `<div class="sec-head"><h2>On the shelf</h2><span class="count">${found.length} ${found.length === 1 ? 'match' : 'matches'}</span></div>
+       <div class="rows">${found.map((s) => storeRow(s, ownedKeys.has(s.key))).join('')}</div>`
+    : `<p class="no-match">Nothing on the shelf matches yet.</p>`)
+    + `<button type="button" class="find-new" id="findNew">
+         <span class="find-new-mark">${ADD_GLYPH}</span>
+         <span><b>Find a new one</b><small>“${esc(q)}”</small></span>
+         <span class="get">Find</span>
+       </button>`;
+}
+$('#results').onclick = (e) => {
+  if (e.target.closest('#findNew')) return $('#makeForm').requestSubmit();
+  storeClick(e);
+};
 
 $('#blankBtn').onclick = async () => {
   const app = await createApp({ code: BLANK, reuse: true });

@@ -704,6 +704,24 @@ function setStatus(text, isErr = false) {
 }
 $('#stopBtn').onclick = () => job?.abort();
 
+// Plain words for a version's note, and a short date for it.
+function describeUpdate(note = '') {
+  const m = note.match(/^(Found|Made|Changed|Before|Remixed from):?\s*(.*)$/);
+  if (!m) return { title: note === 'Restored' ? 'Went back to an earlier version' : note === 'Created' ? 'First version' : note || 'Edited', quote: '' };
+  if (m[1] === 'Found' || m[1] === 'Made') return { title: 'First version', quote: m[2] };
+  if (m[1] === 'Changed') return { title: 'Changed', quote: m[2] };
+  if (m[1] === 'Before') return { title: 'Your edits before a change', quote: m[2] };
+  return { title: 'Your copy of ' + m[2], quote: '' };
+}
+function when(at) {
+  const d = new Date(at), now = new Date();
+  const t = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (days === 0) return 'Today, ' + t;
+  if (days === 1) return 'Yesterday, ' + t;
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+}
+
 /* ---------- the finding moment ---------- */
 // A new app gets a store-style progress page instead of a code editor waiting.
 const FSTEPS = ['Reading your request', 'Sketching the screens', 'Building it', 'Checking it works'];
@@ -934,7 +952,7 @@ $('#moreBtn').onclick = () => {
       <button data-a="install">Put on Home Screen</button>
       <button data-a="share">Share a link <small>others get their own copy</small></button>
       <button data-a="file">Save as a file <small>for the Files app</small></button>
-      <button data-a="versions">Versions <small>${current.versions?.length || 0}</small></button>
+      <button data-a="versions">Updates <small>${current.versions?.length || 0}</small></button>
       <button data-a="builder">${builderMode() ? 'Hide the code' : 'Show the code'} <small>for people who code</small></button>
       <button data-a="dup">Duplicate</button>
       <button data-a="reset">Clear this app’s saved data</button>
@@ -985,11 +1003,18 @@ async function menuAction(a) {
   }
   if (a === 'versions') {
     const vs = [...(current.versions || [])].reverse();
-    const body = openSheet('Versions', vs.length
-      ? `<p>Every AI change and hand edit is kept here (last ${MAX_VERSIONS}).</p><ul class="versions">${vs.map((v, i) => `
-          <li><div><span>${esc(v.note)}</span><small>${new Date(v.at).toLocaleString()}</small></div>
-          ${v.code === current.code ? '<small>current</small>' : `<button class="pill" data-i="${vs.length - 1 - i}">Restore</button>`}</li>`).join('')}</ul>`
-      : '<p>No versions yet.</p>');
+    const body = openSheet('Updates', vs.length
+      ? `<p>Every change to this app is kept, so you can always go back (the last ${MAX_VERSIONS}).</p><ol class="updates">${vs.map((v, i) => {
+          const u = describeUpdate(v.note);
+          const n = vs.length - i;
+          const isNow = v.code === current.code && i === vs.findIndex((x) => x.code === current.code);
+          return `<li>
+            <div class="u-head"><b>${esc(u.title)}</b><span>${esc(when(v.at))} · Version ${n}</span></div>
+            ${u.quote ? `<p class="u-quote">“${esc(u.quote)}”</p>` : ''}
+            ${isNow ? '<span class="u-now">You’re on this one</span>' : `<button class="get" data-i="${vs.length - 1 - i}">Go back to this</button>`}
+          </li>`;
+        }).join('')}</ol>`
+      : '<p>No updates yet.</p>');
     body.onclick = async (e) => {
       const b = e.target.closest('button[data-i]');
       if (!b) return;
@@ -1003,7 +1028,7 @@ async function menuAction(a) {
       renderIdent();
       closeSheet();
       runPreview();
-      toast('Restored');
+      toast('Went back to that version');
     };
     return;
   }

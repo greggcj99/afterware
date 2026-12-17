@@ -123,7 +123,25 @@ addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
 
-const HOME_GLYPH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+const SHARE_GLYPH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+// Each app's link is worked out ahead of time: iOS only opens the share sheet straight
+// from a tap, and packing the app is async.
+const appLinks = new Map();
+async function linkFor(app) {
+  const c = appLinks.get(app.id);
+  if (c?.code === app.code && c.name === app.name && c.color === app.color) return c.url;
+  const url = await runLink(app);
+  appLinks.set(app.id, { code: app.code, name: app.name, color: app.color, url });
+  return url;
+}
+const readyLink = (app) => { const c = appLinks.get(app.id); return c?.code === app.code ? c.url : null; };
+// Opens the iPhone share sheet for the app's own page. Without the Web Share API
+// (most desktop browsers), fall back to the step-by-step install page.
+function shareApp(app, url) {
+  if (!url) return openInstall(app);
+  if (navigator.share) return navigator.share({ title: app.name, url }).catch(() => {});
+  return openInstall(app);
+}
 // One line under an app's name: the shelf's blurb, or what you asked for.
 function blurbOf(a) {
   const s = STARTERS.find((x) => x.key === starterOf(a));
@@ -147,12 +165,13 @@ async function showHome() {
   $('#apps').innerHTML = apps
     .map((a) => `<div class="app-row ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being made…' : esc(blurbOf(a))}</small></span></button>
-      ${a.code ? `<button class="text-btn add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">${HOME_GLYPH}Add to Home</button>` : ''}
+      ${a.code ? `<button class="text-btn add-home" data-add="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}Share</button>` : ''}
     </div>`)
     .join('');
+  apps.filter((a) => a.code).forEach((a) => linkFor(a));
   $('#apps').onclick = async (e) => {
     const add = e.target.closest('[data-add]');
-    if (add) return openInstall(await getApp(add.dataset.add));
+    if (add) { const app = apps.find((x) => x.id === add.dataset.add); return shareApp(app, readyLink(app)); }
     const t = e.target.closest('.tile');
     if (t) location.hash = '#/app/' + t.dataset.id;
   };
@@ -454,6 +473,7 @@ async function runPreview() {
 }
 
 function renderIdent() {
+  if (current?.code) linkFor(current);
   $('#edIcon').innerHTML = iconSVG(iconName(current), current.color);
   $('#edName').textContent = current.name;
   document.title = current.name + ' · Afterware';
@@ -467,6 +487,7 @@ async function openEditor(id) {
   $('#home').hidden = true;
   $('#editor').hidden = false;
   $('#editor').classList.toggle('builder', builderMode());
+  linkFor(app);
   renderIdent();
   codeEl.value = app.code;
   host?.dispose();
@@ -681,7 +702,7 @@ $('#identBtn').onclick = () => {
   };
 };
 
-$('#installBtn').onclick = () => openInstall();
+$('#installBtn').onclick = () => current && shareApp(current, readyLink(current));
 
 // A web page can't open Safari's "Add to Home Screen" itself (no install API on iOS,
 // and the share sheet a page can open doesn't offer it). So this goes straight to the

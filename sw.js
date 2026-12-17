@@ -1,5 +1,5 @@
 // Afterware service worker: keeps the builder and the runner working offline.
-const VERSION = 'aw-v18';
+const VERSION = 'aw-v19';
 const SHELL = [
   './', 'index.html', 'run.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/run.js', 'js/store.js', 'js/runtime.js', 'js/ai.js', 'js/starters.js', 'js/icons.js', 'js/glyphs.js', 'js/backup.js',

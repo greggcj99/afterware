@@ -323,7 +323,20 @@ async function showViewer(key) {
   $('#vIdent').innerHTML = '';
   $('#vIcon').innerHTML = iconHTML(s);
   $('#vName').textContent = s.name;
-  $('#vCat').textContent = CATEGORIES.find((c) => c.key === s.cat)?.name || '';
+  const catName = CATEGORIES.find((c) => c.key === s.cat)?.name || '';
+  $('#vCat').textContent = catName;
+  $('#vAbout').textContent = s.about || s.blurb;
+  const kb = Math.max(1, Math.round(new Blob([s.code]).size / 1024));
+  $('#vInfo').innerHTML = [
+    ['Category', catName],
+    ['Works offline', 'Yes, once it’s on your phone'],
+    ['Your data', 'Stays on this phone'],
+    ['Account', 'None needed'],
+    ['Size', kb + ' KB'],
+    ['From', 'The Afterware shelf'],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  requestAnimationFrame(() => { const w = $('.v-phone').clientWidth; if (w) $('.v-phone').style.setProperty('--vs', (w / 390).toFixed(4)); });
+  if ($('#vScroll').dataset.key !== s.key) { $('#vScroll').scrollTop = 0; $('#vScroll').dataset.key = s.key; }
   $('#vBlurb').textContent = s.blurb;
   const mine = (await allApps()).find((a) => starterOf(a) === s.key);
   $('#vUse').textContent = mine ? 'Open' : 'Get';

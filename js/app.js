@@ -135,12 +135,14 @@ async function linkFor(app) {
   return url;
 }
 const readyLink = (app) => { const c = appLinks.get(app.id); return c?.code === app.code ? c.url : null; };
-// Opens the iPhone share sheet for the app's own page. Without the Web Share API
-// (most desktop browsers), fall back to the step-by-step install page.
-function shareApp(app, url) {
-  if (!url) return openInstall(app);
+// Opens the share sheet for the app's own page, nothing else. The link is normally
+// ready before the tap; if not, it's made first (iOS still allows the sheet a moment
+// after the tap). Browsers with no share sheet get the link copied instead.
+async function shareApp(app, url) {
+  if (!app?.code) return toast('Make the app first');
+  url = url || (await linkFor(app));
   if (navigator.share) return navigator.share({ title: app.name, url }).catch(() => {});
-  return openInstall(app);
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast('Sharing isn’t available in this browser'); }
 }
 // One line under an app's name: the shelf's blurb, or what you asked for.
 function blurbOf(a) {

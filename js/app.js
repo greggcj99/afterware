@@ -139,7 +139,7 @@ const readyLink = (app) => { const c = appLinks.get(app.id); return c?.code === 
 // ready before the tap; if not, it's made first (iOS still allows the sheet a moment
 // after the tap). Browsers with no share sheet get the link copied instead.
 async function shareApp(app, url) {
-  if (!app?.code) return toast('Make the app first');
+  if (!app?.code) return toast('Find the app first');
   url = url || (await linkFor(app));
   if (navigator.share) return navigator.share({ title: app.name, url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast('Sharing isn’t available in this browser'); }
@@ -149,7 +149,7 @@ function blurbOf(a) {
   const s = STARTERS.find((x) => x.key === starterOf(a));
   if (s) return s.blurb;
   const p = a.prompts?.[0];
-  return p ? p.charAt(0).toUpperCase() + p.slice(1) : 'Made by you';
+  return p ? p.charAt(0).toUpperCase() + p.slice(1) : 'Found by you';
 }
 
 async function showHome() {
@@ -167,7 +167,7 @@ async function showHome() {
   $('#appsTitle').hidden = !apps.length;
   $('#apps').innerHTML = apps
     .map((a) => `<div class="app-card ${making.has(a.id) ? 'making' : ''}">
-      <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being made…' : esc(blurbOf(a))}</small></span></button>
+      <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being found…' : esc(blurbOf(a))}</small></span></button>
       <div class="app-actions">
       ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="text-btn add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">Add to Home</button>` : ''}
       </div>
@@ -297,8 +297,8 @@ $('#makeForm').onsubmit = async (e) => {
   e.preventDefault();
   const prompt = $('#makeInput').value.trim();
   if (!prompt) return $('#makeInput').focus();
-  if (!settings.key) return openSettings('Afterware makes your apps with Claude. Add your Claude API key once, and then ask for anything.');
-  const app = await createApp({ name: 'Making…', icon: 'sparkles', code: '', prompts: [prompt] });
+  if (!settings.key) return openSettings('Afterware finds your apps with Claude. Add your Claude API key once, and then ask for anything.');
+  const app = await createApp({ name: 'Finding…', icon: 'sparkles', code: '', prompts: [prompt] });
   $('#makeInput').value = '';
   pendingPrompt = { id: app.id, prompt }; // openEditor picks this up
   location.hash = '#/app/' + app.id;
@@ -571,7 +571,7 @@ $('#stopBtn').onclick = () => job?.abort();
 
 async function runAI(prompt, fresh = false) {
   if (!current) return;
-  if (!settings.key) return openSettings('Add your Claude API key to make and change apps by describing them.');
+  if (!settings.key) return openSettings('Add your Claude API key to find and change apps by describing them.');
   if (job) return toast('Already working on it');
   const appId = current.id;
   const app = await getApp(appId);
@@ -579,7 +579,7 @@ async function runAI(prompt, fresh = false) {
   const ctrl = new AbortController();
   job = { appId, abort: () => ctrl.abort() };
   making.add(appId);
-  setStatus(fresh ? 'Making your app…' : 'Changing your app…');
+  setStatus(fresh ? 'Finding your app…' : 'Changing your app…');
   if (fresh) setTab('code');
   let chars = 0;
   try {
@@ -605,7 +605,7 @@ async function runAI(prompt, fresh = false) {
     latest.code = res.html;
     Object.assign(latest, parseMeta(res.html));
     latest.prompts = fresh && latest.prompts?.length ? latest.prompts : [...(latest.prompts || []), prompt];
-    addVersion(latest, (fresh ? 'Made: ' : 'Changed: ') + prompt);
+    addVersion(latest, (fresh ? 'Found: ' : 'Changed: ') + prompt);
     await putApp(latest);
     if (current?.id === appId) {
       current = latest;
@@ -716,7 +716,7 @@ $('#installBtn').onclick = () => openInstall();
 // and the share sheet a page can open doesn't offer it). So this goes straight to the
 // app's own page with a step-by-step guide that points at Safari's buttons.
 async function openInstall(app = current) {
-  if (!app?.code) return toast('Make the app first');
+  if (!app?.code) return toast('Find the app first');
   const url = (await runLink(app)).replace('run.html#', 'run.html?install#');
   await leaveEditor();
   // Inside a Home Screen web app there's no Safari bar to add from, so use Safari.
@@ -747,7 +747,7 @@ async function menuAction(a) {
   if (!current) return;
   if (a === 'install') return openInstall();
   if (a === 'share') {
-    if (!current.code) return toast('Make the app first');
+    if (!current.code) return toast('Find the app first');
     const run = await runLink(current);
     const remix = await remixLink(current);
     const body = openSheet('Share ' + current.name, `

@@ -473,3 +473,13 @@ p.center { margin-top: 22px; }
 .feature-foot > span.appicon { flex: none; width: 30px; height: 30px; }
 .tpl-grid .arow.tcard { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
 .idea span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.get.add-home { display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px 8px 8px; }
+.get.add-home svg { flex: none; }
+/* the app's own page, like a store listing */
+.v-head { display: flex; align-items: center; gap: 14px; padding: 2px 20px 14px; }
+.v-head .appicon { width: 76px; height: 76px; }
+.v-text { flex: 1; min-width: 0; }
+.v-text h1 { margin: 0; font: 600 26px/1.1 var(--serif); font-variation-settings: "SOFT" 80; letter-spacing: -.015em; }
+#vCat { display: block; margin-top: 3px; font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+#vBlurb { margin: 5px 0 0; font: 400 14px/1.3 var(--sans); color: var(--ink-2); text-align: left; }
+.v-head .get { align-self: center; }

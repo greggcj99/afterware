@@ -123,6 +123,7 @@ addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
 
+const ADD_GLYPH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 const SHARE_GLYPH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 // Each app's link is worked out ahead of time: iOS only opens the share sheet straight
 // from a tap, and packing the app is async.
@@ -169,7 +170,7 @@ async function showHome() {
     .map((a) => `<div class="arow mine ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being found…' : esc(blurbOf(a))}</small></span></button>
       <div class="app-actions">
-      ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="get add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">Add to Home</button>` : ''}
+      ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="get add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">${ADD_GLYPH}<span>Add to Home</span></button>` : ''}
       </div>
     </div>`)
     .join('');
@@ -283,7 +284,10 @@ async function showViewer(key) {
   if (i < 0) { location.hash = '#/templates'; return; }
   const s = list[i];
   document.title = s.name + ' · Afterware';
-  $('#vIdent').innerHTML = `${iconHTML(s, 'sm')}<span>${esc(s.name)}</span>`;
+  $('#vIdent').innerHTML = '';
+  $('#vIcon').innerHTML = iconHTML(s);
+  $('#vName').textContent = s.name;
+  $('#vCat').textContent = CATEGORIES.find((c) => c.key === s.cat)?.name || '';
   $('#vBlurb').textContent = s.blurb;
   const mine = (await allApps()).find((a) => starterOf(a) === s.key);
   $('#vUse').textContent = mine ? 'Open' : 'Get';

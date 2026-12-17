@@ -535,3 +535,34 @@ p.center { margin: 26px 0 0; text-align: center; }
 #sheetBody p b { color: var(--ink); }
 .foot { font: 400 14px var(--sans); }
 .foot .link { font: 500 14px var(--sans); }
+
+/* ===================== Overhaul round 2 (aw-v27) ===================== */
+/* Your apps: text gets the full width, the two buttons sit underneath */
+#apps .arow.mine { flex-wrap: wrap; row-gap: 10px; }
+#apps .arow.mine .tile { flex: 1 1 100%; }
+#apps .arow.mine .app-name small { -webkit-line-clamp: 2; }
+#apps .arow.mine .app-actions { flex: 1 1 100%; padding-left: 70px; gap: 8px; }
+#apps .get.row-share { display: inline-flex; align-items: center; gap: 5px; width: auto; height: auto; padding: 8px 10px 8px 8px; font-size: 13px; letter-spacing: .02em; text-transform: none; color: var(--ink); }
+#apps .get.row-share svg { margin: 0 !important; }
+
+/* App of the day: an editorial headline, and the preview fades into the card */
+.feature h2 { font-size: 30px; line-height: 1.08; max-width: 12em; text-wrap: balance; }
+.tcard-shot.feature-shot::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--card)); }
+.feature-foot { position: relative; }
+.feature:active { transform: scale(.99); }
+.feature { transition: transform .15s ease; }
+
+/* Tap feedback: rows dim, buttons press in, like a native list */
+html { -webkit-tap-highlight-color: transparent; }
+.arow { position: relative; transition: background-color .12s; }
+.arow:has(.tile:active) { background: rgba(35, 32, 27, .05); }
+.rowpages .arow, #apps .arow, .tpl-grid .arow { margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; }
+.get, .icon, .send, .primary, .text-btn, .chips .pill, .idea, .menu button, .cell { transition: transform .08s ease, background-color .12s; }
+.get:active, .icon:active, .send:active, .primary:active, .text-btn:active, .chips .pill:active { transform: scale(.96); }
+.idea:active, .menu button:active, .cell:active { background: rgba(35, 32, 27, .05); }
+.more-link:active, .sec-head a:active, .foot .link:active { opacity: .6; }
+
+/* empty state sits under its own heading */
+#noApps.empty { margin-top: 6px; }
+#apps .arow.mine .app-actions { justify-content: flex-start; }

@@ -165,13 +165,10 @@ async function showHome() {
   $('#backupNudge').hidden = !apps.length || !backup.backupIsStale(Math.min(...apps.map((a) => a.createdAt || Date.now())));
   $('#nudgeText').textContent = 'Last backup: ' + backup.ago(backup.lastBackup());
   $('#backupRowValue').textContent = apps.length ? backup.ago(backup.lastBackup()) : '';
-  $('#appsTitle').hidden = !apps.length;
   $('#apps').innerHTML = apps
     .map((a) => `<div class="arow mine ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being found…' : esc(blurbOf(a))}</small></span></button>
-      <div class="app-actions">
-      ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="get add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">${ADD_GLYPH}<span>Add to Home</span></button>` : ''}
-      </div>
+      ${a.code ? `<div class="app-actions"><button class="get add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">${ADD_GLYPH}<span>Add to Home</span></button><button class="get row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}<span>Share</span></button></div>` : ''}
     </div>`)
     .join('');
   renderStore(apps);
@@ -207,8 +204,7 @@ function renderStore(apps) {
   $('#feature').innerHTML = `<div class="feature" data-key="${f.key}" style="--c:${f.color}">
     <div class="feature-copy">
       <span class="feature-kicker">App of the day</span>
-      <h2>${esc(f.name)}</h2>
-      <p>${esc(f.blurb)}</p>
+      <h2>${esc(f.blurb)}</h2>
     </div>
     <span class="tcard-shot feature-shot"><iframe data-key="${f.key}" tabindex="-1" aria-hidden="true" sandbox="${SANDBOX}"></iframe></span>
     <div class="feature-foot">${iconHTML(f, 'sm')}<span><b>${esc(f.name)}</b><small>${esc(cat)}</small></span>

@@ -45,8 +45,11 @@ async function brand(app) {
   return icon;
 }
 
+const splashOff = () => { const s = $('#splash'); if (!s || s.classList.contains('out')) return; s.classList.add('out'); setTimeout(() => s.remove(), 300); };
 async function runApp(app, packed) {
+  $('#spName').textContent = app.name;
   const icon = await brand(app);
+  $('#spIcon').innerHTML = `<img src="${icon}" alt="">`;
   await kv.set('installed:' + app.id, { id: app.id, name: app.name, icon: iconName(app), color: app.color, packed, at: Date.now() });
   const frame = $('#frame');
   frame.hidden = false;
@@ -55,6 +58,7 @@ async function runApp(app, packed) {
     onMenu: () => openMenu(app, host, frame),
   });
   await host.run(frame, app.code);
+  setTimeout(splashOff, 150);
   addEventListener('pagehide', () => host.dispose());
   backup.protectStorage();
 
@@ -191,6 +195,7 @@ function openMenu(app, host, frame) {
       if (!confirm(`Replace ${app.name}'s data on this phone with the backup?`)) return;
       await host.replaceData(data);
       await host.run(frame, app.code);
+  setTimeout(splashOff, 150);
       m.hidden = true;
     } catch {
       alert(`That file has no backup of ${app.name}.`);
@@ -233,14 +238,16 @@ async function showLauncher(message) {
 
 async function boot() {
   const m = location.hash.match(/^#a=([A-Za-z0-9_-]+)/);
-  if (!m) return showLauncher();
+  if (!m) { $('#splash')?.remove(); return showLauncher(); }
   try {
     const app = await unpack(m[1]);
     await runApp(app, m[1]);
   } catch (e) {
+    $('#splash')?.remove();
     showLauncher('This app link is damaged or incomplete.');
   }
 }
 
 addEventListener('hashchange', () => location.reload());
 boot();
+setTimeout(() => { const s = document.querySelector('#splash'); if (s) { s.classList.add('out'); setTimeout(() => s.remove(), 300); } }, 4000);

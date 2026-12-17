@@ -97,6 +97,18 @@ async function share(url, title) {
 /* ---------- routing ---------- */
 
 async function route() {
+  const before = document.querySelector('.view:not([hidden])');
+  await routeInner();
+  // Motion: tabs cross-fade, pages pushed from a tab slide in a little from the right.
+  const v = document.querySelector('.view:not([hidden])');
+  if (!v || v === before || reduceMotionNow()) return;
+  const push = !/^#\/(mine|templates)?$/.test(location.hash || '#/') || /^#\/templates\/./.test(location.hash);
+  v.classList.remove('enter-tab', 'enter-push');
+  void v.offsetWidth;
+  v.classList.add(push ? 'enter-push' : 'enter-tab');
+}
+const reduceMotionNow = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function routeInner() {
   const h = location.hash;
   if (h.startsWith('#remix=')) {
     try {
@@ -113,8 +125,9 @@ async function route() {
   const m = h.match(/^#\/app\/([a-z0-9]+)/i);
   const t = h.match(/^#\/templates(?:\/([a-z0-9]+))?/i);
   const mine = /^#\/mine/.test(h);
+  const setp = /^#\/settings/.test(h);
   // The tab bar shows on the three tab pages, and back buttons return to the last one.
-  const tab = m || (t && t[1]) ? null : mine ? 'mine' : t ? 'shelf' : 'store';
+  const tab = m || (t && t[1]) || setp ? null : mine ? 'mine' : t ? 'shelf' : 'store';
   if (tab) lastTab = { mine: '#/mine', shelf: '#/templates', store: '#/' }[tab];
   $('#tabbar').hidden = !tab;
   document.body.classList.toggle('has-tabs', !!tab);
@@ -123,6 +136,8 @@ async function route() {
   $('#templates').hidden = !t || !!t[1];
   $('#viewer').hidden = !t || !t[1];
   if (!t || !t[1]) $('#vFrame').srcdoc = '';
+  $('#settings').hidden = !setp;
+  if (setp) return showSettings();
   if (m) return openEditor(m[1]);
   if (t) return showTemplates(t[1]);
   return showHome(mine ? 'mine' : 'store');
@@ -216,7 +231,7 @@ function renderStore(apps) {
   const f = STARTERS[day % STARTERS.length];
   const cat = CATEGORIES.find((c) => c.key === f.cat)?.name || '';
   $('#feature').innerHTML = `<div class="feature" data-key="${f.key}" style="--c:${f.color}">
-    <div class="feature-copy">
+    <div class="feature-copy" role="link" tabindex="0" aria-label="App of the day: ${esc(f.name)}. ${esc(f.blurb)}">
       <span class="feature-kicker">App of the day</span>
       <h2>${esc(f.blurb)}</h2>
     </div>
@@ -225,6 +240,7 @@ function renderStore(apps) {
       <button class="get" data-get="${f.key}">${owned.has(f.key) ? 'Open' : 'Get'}</button></div>
   </div>`;
   $('#feature').onclick = storeClick;
+  $('#feature').onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.feature-copy')) { e.preventDefault(); storeClick(e); } };
   $('#starters').innerHTML = CATEGORIES.map((c) => `
     <div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/templates" data-cat="${c.key}">See all</a></div>
     <div class="rowpages${STARTERS.filter((s) => s.cat === c.key).length > 3 ? ' paged' : ''}">${STARTERS.filter((s) => s.cat === c.key).map((s) => storeRow(s, owned.has(s.key))).join('')}</div>`).join('');
@@ -537,25 +553,46 @@ function openConnect(then) {
 
 /* ---------- settings ---------- */
 
-function openSettings(why) {
-  const body = openSheet('Settings', `
-    ${why ? `<p>${esc(why)}</p>` : ''}
+function openSettings() { location.hash = '#/settings'; }
+async function showSettings() {
+  await leaveEditor();
+  for (const id of ['home', 'mine', 'templates', 'viewer', 'editor']) $('#' + id).hidden = true;
+  $('#settings').hidden = false;
+  document.title = 'Settings · Afterware';
+  $('#setBack').setAttribute('href', lastTab);
+  const body = $('#setBody');
+  body.innerHTML = `
+    <h4 class="sub">Finding apps</h4>
+    <div class="set-card">
     <label for="sKey">Claude API key</label>
     <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off" value="${esc(settings.key)}">
-    <p class="note">Your key is saved only in this browser and sent only to Anthropic’s API. Get one at platform.claude.com → API keys. Each new app usually costs a few cents.</p>
+    <p class="note">Saved only in this browser and sent only to Anthropic. Each new app usually costs a few cents.${settings.key ? '' : ' <button class="link" id="sConnect" type="button">Walk me through it</button>'}</p>
     <label for="sModel">Model</label>
     <select id="sModel">${MODELS.map((m) => `<option value="${m.id}" ${m.id === settings.model ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
     <label for="sEffort">Effort</label>
     <select id="sEffort">${['low', 'medium', 'high'].map((x) => `<option ${x === settings.effort ? 'selected' : ''}>${x}</option>`).join('')}</select>
     <div class="row" style="margin-top:18px"><button class="ghost" id="sClear">Remove key</button><button class="primary" id="sSave">Save</button></div>
+    </div>
     <h4 class="sub">Keeping your apps safe</h4>
+    <div class="set-card">
     <p id="sStore">Checking storage…</p>
     <p>Last backup: <b>${backup.ago(backup.lastBackup())}</b>. A backup is one file with every app, its versions and its data. Keep it in Files or iCloud Drive.</p>
     <div class="row"><button class="primary" id="sBackup">Back up all</button>
     <label class="ghost" style="justify-content:center">Restore<input type="file" id="sRestore" accept=".json,application/json" hidden></label></div>
     <div id="sAside"></div>
     <p class="note" style="margin-top:14px">Apps on your Home Screen keep their own data. To back that up, open the app, hold two fingers on the screen, and choose “Back up this app”.</p>
-  `);
+    </div>
+    <h4 class="sub">About</h4>
+    <div class="set-card set-list">
+      <button class="tool" id="sWelcome" type="button"><b>Show the welcome again</b><small>The three cards new visitors see</small></button>
+      <button class="tool" id="sBuilder" type="button"><b>${builderMode() ? 'Hide the code' : 'Show the code'}</b><small>For people who like to write or read apps themselves</small></button>
+      <div class="tool"><b>Afterware</b><small>A prototype. No account, no server: your apps and your key stay on this phone. Version <span id="sVer">…</span>.</small></div>
+    </div>
+  `;
+  caches?.keys?.().then((k) => { const v = k.find((x) => x.startsWith('aw-v')); if (v && $('#sVer')) $('#sVer').textContent = v.slice(3); }).catch(() => {});
+  body.querySelector('#sConnect')?.addEventListener('click', () => openConnect(() => showSettings()));
+  body.querySelector('#sWelcome').onclick = () => { localStorage.removeItem('aw.welcomed'); showWelcome(); };
+  body.querySelector('#sBuilder').onclick = () => { setBuilder(!builderMode()); showSettings(); toast(builderMode() ? 'Code is shown in every app' : 'Code is hidden'); };
   backup.isProtected().then((p) => {
     const el = body.querySelector('#sStore');
     if (el) el.innerHTML = p
@@ -575,7 +612,6 @@ function openSettings(why) {
         await kv.set('app:' + app.id, { ...app, copyOf: 'restored', updatedAt: Date.now() });
         await kv.del('aside:' + app.id);
       }
-      closeSheet();
       toast(`Put back ${aside.length} app${aside.length === 1 ? '' : 's'}`);
       route();
     };
@@ -586,10 +622,10 @@ function openSettings(why) {
     settings.key = body.querySelector('#sKey').value;
     settings.model = body.querySelector('#sModel').value;
     settings.effort = body.querySelector('#sEffort').value;
-    closeSheet();
     toast('Saved');
+    showSettings();
   };
-  body.querySelector('#sClear').onclick = () => { settings.key = ''; closeSheet(); toast('Key removed'); };
+  body.querySelector('#sClear').onclick = () => { settings.key = ''; toast('Key removed'); showSettings(); };
 }
 $('#settingsBtn').onclick = $('#mineSettingsBtn').onclick = () => openSettings();
 
@@ -1195,5 +1231,15 @@ $('#ideas').onclick = (e) => {
 };
 cleanUp().then(route);
 showWelcome();
+
+// Follow the phone's text size (Dynamic Type on iPhone): scale the whole page with it, within limits.
+{
+  const probe = document.createElement('span');
+  probe.style.cssText = 'font: -apple-system-body; position: absolute; visibility: hidden';
+  document.body.append(probe);
+  const px = parseFloat(getComputedStyle(probe).fontSize);
+  probe.remove();
+  if (CSS.supports('font', '-apple-system-body') && px > 17) document.documentElement.style.zoom = Math.min(1.3, px / 17).toFixed(3);
+}
 listByPrefix('app:').then((a) => a.length && backup.protectStorage());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

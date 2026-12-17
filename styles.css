@@ -739,3 +739,48 @@ body.has-tabs #toast { bottom: calc(var(--sb) + 92px); }
 .paste-row { display: flex; gap: 8px; margin-top: 8px; }
 .paste-row input { flex: 1; min-width: 0; }
 .paste-row .get { text-transform: none; letter-spacing: .01em; font-size: 14px; padding: 0 14px; }
+
+/* ===================== Settings page (aw-v35) ===================== */
+#settings { max-width: 680px; margin: 0 auto; padding-bottom: calc(var(--sb) + 40px); }
+#settings .top { padding-bottom: 0; }
+.set-title { margin: 2px 20px 0; }
+#setBody { padding: 0 16px; }
+#setBody h4.sub { margin: 30px 4px 8px; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.set-card { padding: 4px 16px 16px; border-radius: 10px; background: var(--grain), var(--card); background-size: 180px 180px, auto; box-shadow: var(--lift); }
+.set-card label:not(.ghost) { display: block; font: 600 15px var(--sans); color: var(--ink); margin: 16px 0 8px; }
+.set-card input[type=text], .set-card input[type=password], .set-card select { width: 100%; box-sizing: border-box; background: var(--field); border: 0; border-bottom: 1px solid var(--ink-3);
+  border-radius: 8px 8px 2px 2px; padding: 12px; font: 400 17px var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; outline: none; }
+.set-card p { margin: 10px 0 0; font: 400 14.5px/1.45 var(--sans); color: var(--ink-2); }
+.set-card p b { color: var(--ink); }
+.set-card .note .link { background: none; border: 0; padding: 0; font: 600 14.5px var(--sans); color: var(--tint-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.set-card .row { display: flex; gap: 10px; margin-top: 14px; }
+.set-card .row > * { flex: 1; }
+.set-list { padding: 0 16px; }
+.set-list .tool { border-bottom: .5px solid var(--rule); }
+.set-list .tool:last-child { border-bottom: 0; }
+
+/* ===================== Motion pass (aw-v36) ===================== */
+.view.enter-tab { animation: vFade .18s ease-out; }
+.view.enter-push { animation: vPush .24s cubic-bezier(.2, .8, .2, 1); }
+@keyframes vFade { from { opacity: 0; } }
+@keyframes vPush { from { opacity: 0; transform: translateX(18px); } }
+dialog#sheet::backdrop { animation: vFade .2s ease-out; }
+#tabbar a.on svg { animation: tabPop .28s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes tabPop { 40% { transform: scale(.86); } }
+.arow, .feature, .find-new { will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ===================== Accessibility pass (aw-v37) ===================== */
+/* keyboard and switch users see where they are */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.feature-copy:focus-visible { outline-color: #fff; outline-offset: -4px; }
+/* small buttons keep a 44pt tap area without looking bigger */
+.get, .sec-head a, .more-link, .foot .link, .finder .clear, #tabbar a { position: relative; }
+.get::after, .sec-head a::after, .more-link::after, .finder .clear::after { content: ""; position: absolute; inset: -8px -4px; }
+.sec-head a { padding: 10px 0; margin: -10px 0; }
+/* a little more contrast for the faintest text */
+.f-steps li { color: rgba(35, 32, 27, .55); }
+.finder textarea::placeholder { color: rgba(35, 32, 27, .62); }

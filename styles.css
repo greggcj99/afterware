@@ -286,3 +286,5 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 .app-row .tile span.app-name { font-size: inherit; }
 .add-home { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 8px 12px; font-size: 14px; font-weight: 600; }
 .app-row.making .appicon { animation: pulse 1.2s ease-in-out infinite; }
+.row-share { width: 38px; height: 38px; flex: none; }
+.row-share svg { margin: 0 !important; }

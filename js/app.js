@@ -167,13 +167,15 @@ async function showHome() {
   $('#apps').innerHTML = apps
     .map((a) => `<div class="app-row ${making.has(a.id) ? 'making' : ''}">
       <button class="tile" data-id="${a.id}">${iconHTML(a)}<span class="app-name"><b>${esc(a.name)}</b><small>${making.has(a.id) ? 'Being made…' : esc(blurbOf(a))}</small></span></button>
-      ${a.code ? `<button class="text-btn add-home" data-add="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}Share</button>` : ''}
+      ${a.code ? `<button class="icon row-share" data-share="${a.id}" aria-label="Share ${esc(a.name)}">${SHARE_GLYPH}</button><button class="text-btn add-home" data-add="${a.id}" aria-label="Add ${esc(a.name)} to Home Screen">Add to Home</button>` : ''}
     </div>`)
     .join('');
   apps.filter((a) => a.code).forEach((a) => linkFor(a));
   $('#apps').onclick = async (e) => {
     const add = e.target.closest('[data-add]');
-    if (add) { const app = apps.find((x) => x.id === add.dataset.add); return shareApp(app, readyLink(app)); }
+    const sh = e.target.closest('[data-share]');
+    if (sh) { const app = apps.find((x) => x.id === sh.dataset.share); return shareApp(app, readyLink(app)); }
+    if (add) return openInstall(apps.find((x) => x.id === add.dataset.add));
     const t = e.target.closest('.tile');
     if (t) location.hash = '#/app/' + t.dataset.id;
   };
@@ -704,7 +706,8 @@ $('#identBtn').onclick = () => {
   };
 };
 
-$('#installBtn').onclick = () => current && shareApp(current, readyLink(current));
+$('#shareBtn').onclick = () => current && shareApp(current, readyLink(current));
+$('#installBtn').onclick = () => openInstall();
 
 // A web page can't open Safari's "Add to Home Screen" itself (no install API on iOS,
 // and the share sheet a page can open doesn't offer it). So this goes straight to the

@@ -27,7 +27,7 @@
   #hint .hh { display: flex; gap: 12px; align-items: center; }
   #hint img { width: 48px; height: 48px; border-radius: 11px; flex: none; box-shadow: 0 0 0 .5px var(--edge); }
   #hint .t { flex: 1; min-width: 0; }
-  #hint .t b { display: block; font: 600 18px var(--serif); }
+  #hint .t > b { display: block; font: 600 18px var(--serif); }
   #hint .t span { color: var(--ink-2); font-size: 14px; }
   #hint .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 6px; align-self: flex-start; }
   #hint .how { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; border-top: .5px solid var(--rule); }
@@ -69,16 +69,10 @@
 <div id="hint" hidden>
   <div class="hh">
     <img id="hintIcon" alt="">
-    <div class="t"><b id="hintName"></b><span id="hintSub">Put it on your Home Screen</span></div>
+    <div class="t"><b id="hintName"></b><span id="hintSub">Tap <span class="key">⋯</span> below, then Share, then <b>Add to Home Screen</b>.</span></div>
     <button class="x" id="hintClose" aria-label="Dismiss">✕</button>
   </div>
-  <ol class="how" id="hintSteps">
-    <li>Tap <span class="key">⋯</span> in Safari’s bar at the bottom.</li>
-    <li>Tap <span class="key"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> Share</span>.</li>
-    <li>Tap <b>Add to Home Screen</b>. If you don’t see it, tap <b>View More</b> first.</li>
-    <li>Keep <b>Open as Web App</b> on, and tap <b>Add</b>.</li>
-  </ol>
-  <div class="hf"><button id="shareTry" hidden>Try the share sheet</button><a id="remixLink" href="#">Get your own copy in Afterware</a></div>
+  <div class="hf"><a id="remixLink" href="#">Get your own copy in Afterware</a></div>
 </div>
 <div id="arrow" hidden aria-hidden="true"><svg viewBox="0 0 40 60" width="34" height="52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v48M8 40l12 12 12-12"/></svg></div>
 

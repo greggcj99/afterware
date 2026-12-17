@@ -77,23 +77,9 @@ async function runApp(app, packed) {
     $('#hintIcon').src = icon;
     $('#hintName').textContent = app.name;
     $('#remixLink').href = 'index.html#remix=' + packed;
-    hint.classList.toggle('min', !wanted);
-    $('#hintSub').textContent = wanted ? 'Four taps to put it on your Home Screen' : 'Tap to put it on your Home Screen';
+    // Only Safari's own ⋯ → Share sheet has Add to Home Screen; a page can't open it.
     hint.hidden = false;
     $('#arrow').hidden = !(wanted && iPhone);
-    hint.onclick = (e) => {
-      if (e.target.closest('#hintClose, a') || !hint.classList.contains('min')) return;
-      hint.classList.remove('min');
-      $('#hintSub').textContent = 'Four taps to put it on your Home Screen';
-      $('#arrow').hidden = !iPhone;
-    };
-    // The share sheet a page opens is the system one for this link. Whether it lists
-    // "Add to Home Screen" (Safari's own sheet does) is to be checked on a real iPhone.
-    if (navigator.share) {
-      const t = $('#shareTry');
-      t.hidden = false;
-      t.onclick = () => navigator.share({ title: app.name, url: location.href }).catch(() => {});
-    }
     $('#hintClose').onclick = () => {
       hint.hidden = true;
       $('#arrow').hidden = true;

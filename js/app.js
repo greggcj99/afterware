@@ -589,6 +589,7 @@ async function openEditor(id) {
   $('#editor').classList.toggle('builder', builderMode());
   linkFor(app);
   renderIdent();
+  renderFinding();
   codeEl.value = app.code;
   host?.dispose();
   host = new AppHost(app.id, {
@@ -662,6 +663,56 @@ function setStatus(text, isErr = false) {
 }
 $('#stopBtn').onclick = () => job?.abort();
 
+/* ---------- the finding moment ---------- */
+// A new app gets a store-style progress page instead of a code editor waiting.
+const FSTEPS = ['Reading your request', 'Sketching the screens', 'Building it', 'Checking it works'];
+let finding = null; // { appId, prompt, step, pct, meta, state: 'working' | 'done' | 'failed', msg }
+function renderFinding() {
+  const f = finding;
+  const show = !!f && current?.id === f.appId;
+  $('#finding').hidden = !show;
+  $('#editor').classList.toggle('is-finding', show);
+  if (!show) return;
+  $('#fAsk').textContent = '“' + f.prompt + '”';
+  $('#fName').textContent = f.state === 'done' ? f.meta.name : f.state === 'failed' ? 'Not found this time' : f.meta?.name || 'Finding your app';
+  $('#fIcon').innerHTML = f.meta?.icon ? iconHTML(f.meta) : '<span class="f-blank"></span>';
+  $('#fIcon').classList.toggle('shaping', f.state === 'working');
+  $('#fBar').style.width = (f.state === 'done' ? 100 : f.pct) + '%';
+  $('#finding').classList.toggle('done', f.state === 'done');
+  $('#finding').classList.toggle('failed', f.state === 'failed');
+  $('#fSteps').innerHTML = FSTEPS.map((t, i) => {
+    const cls = f.state === 'done' || i < f.step ? 'did' : i === f.step ? (f.state === 'failed' ? 'stuck' : 'now') : '';
+    return `<li class="${cls}"><span class="f-tick"></span>${t}</li>`;
+  }).join('');
+  $('#fErr').hidden = f.state !== 'failed';
+  $('#fErr').textContent = f.msg || '';
+  $('#fOpen').hidden = $('#fHome').hidden = f.state !== 'done';
+  $('#fRetry').hidden = f.state !== 'failed';
+  $('#fCancel').hidden = f.state === 'done';
+  $('#fCancel').textContent = f.state === 'failed' ? 'Back to the Store' : 'Cancel';
+}
+function findingUpdate(patch) {
+  if (!finding) return;
+  Object.assign(finding, patch);
+  renderFinding();
+}
+// Creep forward while waiting for the first words, so the page never looks stuck.
+setInterval(() => {
+  if (finding?.state === 'working' && finding.step === 0 && finding.pct < 9) findingUpdate({ pct: finding.pct + 0.5 });
+}, 400);
+$('#fOpen').onclick = () => { finding = null; renderFinding(); };
+$('#fHome').onclick = () => { finding = null; renderFinding(); openInstall(); };
+$('#fRetry').onclick = () => { const p = finding.prompt; finding = null; runAI(p, true); };
+$('#fCancel').onclick = async () => {
+  if (finding?.state === 'working') return job?.abort();
+  const id = finding?.appId;
+  finding = null;
+  renderFinding();
+  const a = id && (await getApp(id));
+  if (a && !a.code) await kv.del('app:' + id);
+  location.hash = '#/';
+};
+
 async function runAI(prompt, fresh = false) {
   if (!current) return;
   if (!settings.key) return openSettings('Add your Claude API key to find and change apps by describing them.');
@@ -672,8 +723,14 @@ async function runAI(prompt, fresh = false) {
   const ctrl = new AbortController();
   job = { appId, abort: () => ctrl.abort() };
   making.add(appId);
-  setStatus(fresh ? 'Finding your app…' : 'Changing your app…');
-  if (fresh) setTab('code');
+  const big = fresh && !before?.trim();
+  if (big) {
+    finding = { appId, prompt, step: 0, pct: 3, meta: null, state: 'working' };
+    renderFinding();
+  } else {
+    setStatus(fresh ? 'Finding your app…' : 'Changing your app…');
+    if (fresh) setTab('code');
+  }
   let chars = 0;
   try {
     const res = await generate({
@@ -683,6 +740,14 @@ async function runAI(prompt, fresh = false) {
       signal: ctrl.signal,
       onText: (html) => {
         chars = html.length;
+        if (big) {
+          const m = parseMeta(html);
+          findingUpdate({
+            step: chars > 2500 ? 2 : 1,
+            pct: Math.min(88, 10 + (chars / 14000) * 78),
+            meta: m.name ? { name: m.name, icon: m.icon || 'sparkles', color: m.color || '#6b6256' } : finding?.meta,
+          });
+        }
         if (current?.id === appId) {
           if (fresh || $('#panes').dataset.tab === 'code') {
             codeEl.value = html;
@@ -700,6 +765,7 @@ async function runAI(prompt, fresh = false) {
     latest.prompts = fresh && latest.prompts?.length ? latest.prompts : [...(latest.prompts || []), prompt];
     addVersion(latest, (fresh ? 'Found: ' : 'Changed: ') + prompt);
     await putApp(latest);
+    if (big) findingUpdate({ step: 3, pct: 94 });
     if (current?.id === appId) {
       current = latest;
       codeEl.value = latest.code;
@@ -707,13 +773,16 @@ async function runAI(prompt, fresh = false) {
       setTab('preview');
       await runPreview();
     }
+    if (big) findingUpdate({ state: res.truncated ? 'failed' : 'done', meta: { name: latest.name, icon: latest.icon, color: latest.color },
+      msg: res.truncated ? 'The app got cut off before the end. Try again, or ask for something smaller.' : '' });
     job = null;
     setStatus(res.truncated ? 'The app got cut off before the end. Try asking for something smaller.' : null, res.truncated);
-    if (!res.truncated) toast(fresh ? latest.name + ' is ready' : 'Done');
+    if (!res.truncated && !(big && current?.id === appId)) toast(fresh ? latest.name + ' is ready' : 'Done');
   } catch (e) {
     job = null;
-    const msg = friendlyError(e);
-    if (current?.id === appId) {
+    const msg = ctrl.signal.aborted ? 'Stopped before it was finished.' : friendlyError(e);
+    if (big) findingUpdate({ state: 'failed', msg });
+    if (current?.id === appId && !big) {
       codeEl.value = before;
       setStatus(msg, true);
       if (fresh && !before) setTab('preview');

@@ -143,6 +143,21 @@
     </div>
   </div>
 
+  <div id="finding" class="finding" hidden aria-live="polite">
+    <div class="f-icon" id="fIcon"><span class="f-blank"></span></div>
+    <h2 id="fName">Finding your app</h2>
+    <p class="f-ask" id="fAsk"></p>
+    <div class="f-bar"><span id="fBar"></span></div>
+    <ol class="f-steps" id="fSteps"></ol>
+    <p class="f-err" id="fErr" hidden></p>
+    <div class="f-actions">
+      <button type="button" class="primary" id="fOpen" hidden>Open</button>
+      <button type="button" class="get add-home" id="fHome" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Add to Home</span></button>
+      <button type="button" class="primary" id="fRetry" hidden>Try again</button>
+      <button type="button" class="link" id="fCancel">Cancel</button>
+    </div>
+  </div>
+
   <form id="askForm" class="ask">
     <div id="status" class="status" hidden><span class="dot"></span><span id="statusText"></span><button type="button" id="stopBtn" class="link">Stop</button></div>
     <div class="ask-row">

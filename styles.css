@@ -620,3 +620,41 @@ body.has-tabs #toast { bottom: calc(var(--sb) + 92px); }
 .find-new > span:nth-child(2) { flex: 1; min-width: 0; }
 .find-new b { display: block; font: 600 16.5px/1.25 var(--sans); }
 .find-new small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; font: italic 400 15px/1.35 var(--serif); color: var(--ink-2); }
+
+/* ===================== Finding page (aw-v30) ===================== */
+#editor { position: relative; }
+#editor.is-finding #tabs, #editor.is-finding #panes, #editor.is-finding #askForm, #editor.is-finding #shareBtn, #editor.is-finding #installBtn, #editor.is-finding #moreBtn { visibility: hidden; }
+.finding { position: absolute; left: 0; right: 0; top: calc(var(--st) + 64px); bottom: 0; z-index: 4; overflow: auto;
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 28px calc(var(--sb) + 30px); }
+.f-icon { width: 112px; height: 112px; margin-top: 12px; }
+.f-icon .appicon { width: 112px; height: 112px; animation: settle .5s cubic-bezier(.2, 1.4, .4, 1); }
+.f-blank { display: block; width: 100%; height: 100%; border-radius: 22.37%; box-shadow: inset 0 0 0 2px var(--ink-3); background: var(--card);
+  background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(35,32,27,.06) 7px 8px); }
+.f-icon.shaping .f-blank { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(.96); opacity: .7; } }
+@keyframes settle { from { transform: scale(.7); opacity: 0; } }
+.finding h2 { margin: 22px 0 0; font: 600 30px/1.1 var(--serif); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -.02em; }
+.f-ask { margin: 8px 0 0; max-width: 22em; font: italic 400 16px/1.4 var(--serif); color: var(--ink-2); text-wrap: balance; }
+.f-bar { width: 100%; max-width: 320px; height: 4px; margin-top: 24px; border-radius: 2px; background: rgba(35, 32, 27, .1); overflow: hidden; }
+.f-bar span { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 2px; transition: width .6s ease; }
+.finding.failed .f-bar span { background: var(--danger); }
+.f-steps { list-style: none; margin: 22px 0 0; padding: 0; width: 100%; max-width: 320px; text-align: left; }
+.f-steps li { display: flex; align-items: center; gap: 12px; padding: 9px 0; font: 400 15.5px var(--sans); color: var(--ink-3); border-bottom: .5px solid var(--rule); }
+.f-steps li:last-child { border-bottom: 0; }
+.f-steps li.now { color: var(--ink); font-weight: 600; }
+.f-steps li.did { color: var(--ink-2); }
+.f-steps li.stuck { color: var(--danger); font-weight: 600; }
+.f-tick { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; position: relative; }
+.f-steps li.now .f-tick { box-shadow: inset 0 0 0 2px var(--ink); border-top-color: transparent; animation: spin 1s linear infinite;
+  background: conic-gradient(var(--ink) 0 25%, transparent 25% 100%); -webkit-mask: radial-gradient(circle, transparent 6px, #000 6.5px); mask: radial-gradient(circle, transparent 6px, #000 6.5px); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.f-steps li.did .f-tick { background: var(--ink-2); box-shadow: none; }
+.f-steps li.did .f-tick::after { content: ""; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid var(--card); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.f-err { margin: 16px 0 0; max-width: 22em; font: 400 15px/1.45 var(--sans); color: var(--danger); }
+.f-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 26px; width: 100%; max-width: 320px; }
+.f-actions .primary { width: 100%; }
+.f-actions .get.add-home { padding: 11px 16px 11px 12px; font-size: 14px; }
+.f-actions .link { background: none; border: 0; font: 500 15px var(--sans); color: var(--ink-2); padding: 8px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .f-icon .appicon, .f-icon.shaping .f-blank, .f-steps li.now .f-tick { animation: none; } }
+#editor.is-finding #identBtn { visibility: hidden; }
+.f-steps li.now .f-tick { background: none; -webkit-mask: none; mask: none; box-shadow: none; border: 2px solid var(--ink-3); border-top-color: var(--ink); box-sizing: border-box; }

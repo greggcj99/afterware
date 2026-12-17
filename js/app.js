@@ -217,7 +217,7 @@ function renderStore(apps) {
   $('#feature').onclick = storeClick;
   $('#starters').innerHTML = CATEGORIES.map((c) => `
     <div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/templates" data-cat="${c.key}">See all</a></div>
-    <div class="rowpages">${STARTERS.filter((s) => s.cat === c.key).map((s) => storeRow(s, owned.has(s.key))).join('')}</div>`).join('');
+    <div class="rowpages${STARTERS.filter((s) => s.cat === c.key).length > 3 ? ' paged' : ''}">${STARTERS.filter((s) => s.cat === c.key).map((s) => storeRow(s, owned.has(s.key))).join('')}</div>`).join('');
   $('#starters').onclick = (e) => {
     const a = e.target.closest('a[data-cat]');
     if (a) { tplCat = a.dataset.cat; return; }

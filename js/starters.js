@@ -1,4 +1,6 @@
 import { moreApps } from './more-apps.js';
+import { shelf3 } from './shelf-3.js';
+import { shelf4 } from './shelf-4.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -382,6 +384,8 @@ export const STARTERS = [
   { key: 'scores', about: 'Keep score for game night, round by round. Add the players, enter each round\'s points, and the running totals and leader stay at the top.', tags: 'games game cards board points score tally keep', cat: 'people', name: 'Score Pad', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
   { key: 'packing', about: 'One packing list you reuse for every trip. Tick items off as they go in the bag, then reset it for next time. Anything you add stays on the list.', tags: 'travel trip list luggage suitcase vacation holiday checklist', cat: 'out', name: 'Packing', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
   ...moreApps(doc),
+  ...shelf3(doc),
+  ...shelf4(doc),
 ];
 
 export const CATEGORIES = [

@@ -2,7 +2,7 @@
 // Each is one complete HTML app built with the shared doc() helper from starters.js.
 
 // Shared helpers, prepended to every app's script.
-const H = `const $ = (id) => document.getElementById(id);
+export const H = `const $ = (id) => document.getElementById(id);
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
 const keep = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -103,14 +103,14 @@ function render(){
 f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (v) { items.push({ name: v, at: Date.now(), every: 0 }); what.value = ''; save(); } };
 render();`);
 
-const didI = doc({ name: 'Did I?', icon: 'lock', color: '#6550e8' }, '#6550e8', `
+const didI = doc({ name: 'Daily Checklist', icon: 'lock', color: '#6550e8' }, '#6550e8', `
 .big{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:6px;min-height:76px}
 .big .t{flex:1}.big b{display:block;font-size:19px}.big small{color:var(--mute);font-size:14px}
 .big .mark{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule);display:grid;place-items:center;flex:none}
 .big.yes{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
 .big.yes .mark{background:var(--accent);box-shadow:none;color:#fff}
 .big.yes .mark::after{content:"✓";font-weight:700}`,
-`<h1>Did I?</h1><div class="mute">For the things you second-guess. Resets every morning at 4.</div>
+`<h1>Daily Checklist</h1><div class="mute">For the things you second-guess. Resets every morning at 4.</div>
 <div class="list" id="list"></div>
 <form class="add" id="f"><input id="what" placeholder="Take my vitamins" autocomplete="off"><button class="primary">Add</button></form>`,
 `const s = JSON.parse(localStorage.getItem('didi') || 'null') || { items: ['Lock the front door', 'Take my meds', 'Feed the cat', 'Turn off the hair straightener'], done: {} };
@@ -170,7 +170,7 @@ function render(){
 f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (v) { items.push({ name: v, at: Date.now(), keep: keepDays }); what.value = ''; save(); } };
 render();`);
 
-const parked = doc({ name: 'Parked', icon: 'car', color: '#2f6fe4' }, '#2563eb', `
+const parked = doc({ name: 'Where I Parked', icon: 'car', color: '#2f6fe4' }, '#2563eb', `
 .spot{padding:22px;margin-top:18px;text-align:center}
 .spot .lvl{font:600 44px/1.1 var(--serif);letter-spacing:-.02em;overflow-wrap:anywhere}
 .spot .note{margin-top:8px;font-size:18px}
@@ -178,7 +178,7 @@ const parked = doc({ name: 'Parked', icon: 'car', color: '#2f6fe4' }, '#2563eb',
 .timer.over{color:#b91c1c}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .grid input{text-align:center}`,
-`<h1>Parked</h1><div class="mute" id="sub">Where the car is, and when the meter runs out.</div>
+`<h1>Where I Parked</h1><div class="mute" id="sub">Where the car is, and when the meter runs out.</div>
 <div id="view"></div>`,
 `let s = JSON.parse(localStorage.getItem('parked') || 'null');
 let tick;
@@ -278,13 +278,13 @@ function render(){
 f.onsubmit = (e) => { e.preventDefault(); const v = who.value.trim(); if (v) { people.push({ name: v, date: '', ideas: [] }); who.value = ''; save(); } };
 render();`);
 
-const dinner = doc({ name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c' }, '#ea580c', `
+const dinner = doc({ name: 'Dinner Picker', icon: 'dice-5', color: '#e4532c' }, '#ea580c', `
 .pick{padding:34px 20px;margin-top:18px;text-align:center}
 .pick .v{font:600 38px/1.15 var(--serif);min-height:44px}
 .pick.roll .v{animation:j .09s linear infinite}@keyframes j{50%{transform:translateY(-2px)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chips button{min-height:38px;padding:8px 14px;font-size:15px}`,
-`<h1>Dinner Dice</h1><div class="mute">Your own go-tos. It won’t pick anything you had in the last three rolls.</div>
+`<h1>Dinner Picker</h1><div class="mute">Your own go-tos. It won’t pick anything you had in the last three rolls.</div>
 <div class="card pick" id="pick"><div class="v" id="v">?</div></div>
 <button class="primary" id="roll" style="width:100%;margin-top:14px">Roll</button>
 <div class="chips" id="chips"></div>
@@ -306,14 +306,14 @@ roll.onclick = () => {
 f.onsubmit = (e) => { e.preventDefault(); const x = what.value.trim(); if (x && !s.opts.includes(x)) { s.opts.push(x); what.value = ''; save(); } };
 render();`);
 
-const scores = doc({ name: 'Score Pad', icon: 'trophy', color: '#a63fc9' }, '#9333ea', `
+const scores = doc({ name: 'Score Keeper', icon: 'trophy', color: '#a63fc9' }, '#9333ea', `
 table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
 th,td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--rule)}
 th{font:600 16px var(--serif)}td:first-child,th:first-child{text-align:left;color:var(--mute);font-size:14px;width:44px}
 tfoot td{font-weight:700;font-size:22px;border:0}
 .lead{color:var(--accent)}
 .bar{display:flex;gap:8px;margin-top:16px}.bar button{flex:1}`,
-`<h1>Score Pad</h1><div class="mute">Game night, round by round. Tap a total to rename a player.</div>
+`<h1>Score Keeper</h1><div class="mute">Game night, round by round. Tap a total to rename a player.</div>
 <div id="t"></div>
 <div class="bar"><button class="primary" id="round">Add round</button><button id="player">+ Player</button></div>
 <div class="bar"><button id="undo">Undo round</button><button id="fresh">New game</button></div>`,
@@ -335,13 +335,13 @@ undo.onclick = () => { s.rounds.pop(); save(); };
 fresh.onclick = () => { if (confirm('Start a new game with the same players?')) { s.rounds = []; save(); } };
 render();`);
 
-const packing = doc({ name: 'Packing', icon: 'shirt', color: '#0e7490' }, '#0e7490', `
+const packing = doc({ name: 'Packing List', icon: 'shirt', color: '#0e7490' }, '#0e7490', `
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .tags button{min-height:38px;padding:8px 14px;font-size:15px}.tags button.on{background:var(--accent);color:#fff}
 .it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--rule)}
 .it input{width:24px;height:24px;accent-color:var(--accent);flex:none;padding:0}
 .it span{flex:1}.it small{color:var(--mute);font-size:13px}.it.done span{color:var(--mute);text-decoration:line-through}`,
-`<h1>Packing</h1><div class="mute">Your own list, reused every trip. Pick the kind of trip.</div>
+`<h1>Packing List</h1><div class="mute">Your own list, reused every trip. Pick the kind of trip.</div>
 <div class="tags" id="tags"></div>
 <div id="list" style="margin-top:10px"></div>
 <form class="add" id="f"><input id="what" placeholder="Item, e.g. Swimsuit #beach" autocomplete="off"><button class="primary">Add</button></form>
@@ -375,14 +375,14 @@ render();`);
 
 export const STARTERS = [
   { key: 'lasttime', about: 'Keep a list of the things you only do now and then, like changing the sheets or calling Grandma. Tap Done and it counts the days since. Each item turns red once it\'s past the gap you set.', tags: 'chores cleaning habit habits reminder track tracker when last done routine house', cat: 'home', name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e', blurb: 'When did I last change the sheets?', code: lastTime },
-  { key: 'didi', about: 'A short list of the things you second-guess: the door, the stove, your meds. Tick each one off when you\'ve done it. Everything resets at 4 in the morning, so each day starts clean.', tags: 'checklist daily door lock meds medicine pills routine forget forgot stove', cat: 'home', name: 'Did I?', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
+  { key: 'didi', about: 'A short list of the things you second-guess: the door, the stove, your meds. Tick each one off when you\'ve done it. Everything resets at 4 in the morning, so each day starts clean.', tags: 'checklist daily door lock meds medicine pills routine forget forgot stove', cat: 'home', name: 'Daily Checklist', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
   { key: 'leftovers', about: 'Add what goes in the fridge and how long it keeps. Each item counts down its days left and floats to the top as it gets close, so nothing gets forgotten at the back.', tags: 'fridge food expiry expire kitchen spoil meal', cat: 'home', name: 'Leftovers', icon: 'utensils', color: '#b45309', blurb: 'Is that curry still good?', code: leftovers },
-  { key: 'parked', about: 'Save where you left the car, with the level, the spot and a note. Start a meter timer if you paid for parking, and it shows how long you have left.', tags: 'car parking park meter garage where', cat: 'out', name: 'Parked', icon: 'car', color: '#2f6fe4', blurb: 'Level 3, by the lifts. Meter: 12 min.', code: parked },
-  { key: 'iou', about: 'Running tabs with the people you share costs with. Add what was paid and who owes what. It keeps a total per person and settles up in one tap.', tags: 'money owe owed debt split roommates housemates rent bills friends tab', cat: 'people', name: 'IOU', icon: 'coins', color: '#178a4e', blurb: 'Running tabs with housemates.', code: iou },
+  { key: 'parked', about: 'Save where you left the car, with the level, the spot and a note. Start a meter timer if you paid for parking, and it shows how long you have left.', tags: 'car parking park meter garage where', cat: 'out', name: 'Where I Parked', icon: 'car', color: '#2f6fe4', blurb: 'Level 3, near the elevators. 12 min left on the meter.', code: parked },
+  { key: 'iou', about: 'Running tabs with the people you share costs with. Add what was paid and who owes what. It keeps a total per person and settles up in one tap.', tags: 'money owe owed debt split roommates housemates rent bills friends tab', cat: 'money', name: 'IOU', icon: 'coins', color: '#178a4e', blurb: 'Running tabs with housemates.', code: iou },
   { key: 'gifts', about: 'When someone mentions something they\'d love, save it under their name. Add their birthday and it shows who\'s coming up. Mark ideas as bought so you don\'t double up.', tags: 'presents present birthday christmas holiday ideas wishlist', cat: 'people', name: 'Gift Ideas', icon: 'gift', color: '#d93f4c', blurb: 'Save it when they mention it.', code: gifts },
-  { key: 'dinner', about: 'Your list of go-to meals, picked for you when nobody can decide. Rule out what you had recently and roll again until something sounds right.', tags: 'meals meal food random decide cooking cook recipes eat', cat: 'people', name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
-  { key: 'scores', about: 'Keep score for game night, round by round. Add the players, enter each round\'s points, and the running totals and leader stay at the top.', tags: 'games game cards board points score tally keep', cat: 'people', name: 'Score Pad', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
-  { key: 'packing', about: 'One packing list you reuse for every trip. Tick items off as they go in the bag, then reset it for next time. Anything you add stays on the list.', tags: 'travel trip list luggage suitcase vacation holiday checklist', cat: 'out', name: 'Packing', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
+  { key: 'dinner', about: 'Your list of go-to meals, picked for you when nobody can decide. Rule out what you had recently and roll again until something sounds right.', tags: 'meals meal food random decide cooking cook recipes eat', cat: 'people', name: 'Dinner Picker', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
+  { key: 'scores', about: 'Keep score for game night, round by round. Add the players, enter each round\'s points, and the running totals and leader stay at the top.', tags: 'games game cards board points score tally keep', cat: 'people', name: 'Score Keeper', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
+  { key: 'packing', about: 'One packing list you reuse for every trip. Tick items off as they go in the bag, then reset it for next time. Anything you add stays on the list.', tags: 'travel trip list luggage suitcase vacation holiday checklist', cat: 'out', name: 'Packing List', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
   ...moreApps(doc),
   ...shelf3(doc),
   ...shelf4(doc),
@@ -390,9 +390,10 @@ export const STARTERS = [
 
 export const CATEGORIES = [
   { key: 'home', name: 'Around the house' },
+  { key: 'health', name: 'Health and habits' },
+  { key: 'money', name: 'Money' },
+  { key: 'people', name: 'Family and friends' },
   { key: 'out', name: 'Out and about' },
-  { key: 'people', name: 'With people' },
-  { key: 'you', name: 'Just for you' },
 ];
 
 export const BLANK = blank;

@@ -3,6 +3,8 @@ import { shelf3 } from './shelf-3.js';
 import { shelf4 } from './shelf-4.js';
 import { shelf5 } from './shelf-5.js';
 import { shelf6 } from './shelf-6.js';
+import { shelf7 } from './shelf-7.js';
+import { shelf8 } from './shelf-8.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -390,6 +392,8 @@ export const STARTERS = [
   ...shelf4(doc),
   ...shelf5(doc),
   ...shelf6(doc),
+  ...shelf7(doc),
+  ...shelf8(doc),
 ];
 
 export const CATEGORIES = [
@@ -398,6 +402,7 @@ export const CATEGORIES = [
   { key: 'money', name: 'Money' },
   { key: 'people', name: 'Family and friends' },
   { key: 'out', name: 'Out and about' },
+  { key: 'tools', name: 'Handy tools' },
 ];
 
 export const BLANK = blank;

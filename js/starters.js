@@ -1,3 +1,4 @@
+import { moreApps } from './more-apps.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -380,12 +381,14 @@ export const STARTERS = [
   { key: 'dinner', about: 'Your list of go-to meals, picked for you when nobody can decide. Rule out what you had recently and roll again until something sounds right.', tags: 'meals meal food random decide cooking cook recipes eat', cat: 'people', name: 'Dinner Dice', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
   { key: 'scores', about: 'Keep score for game night, round by round. Add the players, enter each round\'s points, and the running totals and leader stay at the top.', tags: 'games game cards board points score tally keep', cat: 'people', name: 'Score Pad', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
   { key: 'packing', about: 'One packing list you reuse for every trip. Tick items off as they go in the bag, then reset it for next time. Anything you add stays on the list.', tags: 'travel trip list luggage suitcase vacation holiday checklist', cat: 'out', name: 'Packing', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
+  ...moreApps(doc),
 ];
 
 export const CATEGORIES = [
   { key: 'home', name: 'Around the house' },
   { key: 'out', name: 'Out and about' },
   { key: 'people', name: 'With people' },
+  { key: 'you', name: 'Just for you' },
 ];
 
 export const BLANK = blank;

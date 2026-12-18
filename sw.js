@@ -1,8 +1,8 @@
 // Afterware service worker: keeps the builder and the runner working offline.
-const VERSION = 'aw-v42';
+const VERSION = 'aw-v43';
 const SHELL = [
   './', 'index.html', 'run.html', 'styles.css', 'manifest.webmanifest',
-  'js/app.js', 'js/run.js', 'js/store.js', 'js/runtime.js', 'js/ai.js', 'js/starters.js', 'js/more-apps.js', 'js/shelf-3.js', 'js/shelf-4.js', 'js/shelf-5.js', 'js/shelf-6.js', 'js/shelf-7.js', 'js/shelf-8.js', 'js/engines.js', 'js/icons.js', 'js/glyphs.js', 'js/backup.js',
+  'js/app.js', 'js/run.js', 'js/store.js', 'js/runtime.js', 'js/ai.js', 'js/starters.js', 'js/more-apps.js', 'js/shelf-3.js', 'js/shelf-4.js', 'js/shelf-5.js', 'js/shelf-6.js', 'js/shelf-7.js', 'js/shelf-8.js', 'js/shelf-9.js', 'js/shelf-10.js', 'js/shelf-11.js', 'js/engines.js', 'js/collections.js', 'js/icons.js', 'js/glyphs.js', 'js/backup.js',
   'fonts/fonts.css', 'fonts/fraunces.woff2', 'fonts/fraunces-italic.woff2', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-400-italic.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'fonts/plex-mono-400.woff2', 'fonts/plex-mono-500.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];

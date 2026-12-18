@@ -5,6 +5,9 @@ import { shelf5 } from './shelf-5.js';
 import { shelf6 } from './shelf-6.js';
 import { shelf7 } from './shelf-7.js';
 import { shelf8 } from './shelf-8.js';
+import { shelf9 } from './shelf-9.js';
+import { shelf10 } from './shelf-10.js';
+import { shelf11 } from './shelf-11.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -394,7 +397,14 @@ export const STARTERS = [
   ...shelf6(doc),
   ...shelf7(doc),
   ...shelf8(doc),
+  ...shelf9(doc),
+  ...shelf10(doc),
+  ...shelf11(doc),
 ];
+
+// Games and pastimes that started on other shelves now live on Fun and games.
+const FUN = ['scores', 'dice', 'coin', 'teams', 'golf', 'movies', 'booklog'];
+STARTERS.forEach((s) => { if (FUN.includes(s.key)) s.cat = 'fun'; });
 
 export const CATEGORIES = [
   { key: 'home', name: 'Around the house' },
@@ -402,6 +412,7 @@ export const CATEGORIES = [
   { key: 'money', name: 'Money' },
   { key: 'people', name: 'Family and friends' },
   { key: 'out', name: 'Out and about' },
+  { key: 'fun', name: 'Fun and games' },
   { key: 'tools', name: 'Handy tools' },
 ];
 

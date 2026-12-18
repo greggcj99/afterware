@@ -4,7 +4,7 @@
 
 const J = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
-export const money = `const $$ = (n) => { n = Math.round((+n || 0) * 100) / 100; return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+export const money = `const $$ = (n) => { n = Math.round((+n || 0) * 100) / 100; return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 `;
 export const timing = `const beep = () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(); o.stop(a.currentTime + 0.5); } catch {} };
 const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -41,7 +41,7 @@ function row(x, i) {
   const bits = F.slice(1).filter((f) => f[0] !== C.right && f[0] !== C.group).map((f) => fmt(f, x[f[0]])).filter(Boolean);
   if (C.dueIn && x[C.dueIn] && !on) { const d = daysBetween(new Date(), x[C.dueIn]); bits.unshift(d < 0 ? '<span style="color:#b8441f;font-weight:600">' + dd(-d) + ' ago</span>' : d === 0 ? '<b style="display:inline;color:var(--accent)">Today</b>' : 'in ' + dd(d)); }
   if (on && tg.note) bits.unshift(tg.note);
-  return '<div class="card item' + (on ? ' done' : '') + (past ? ' past' : '') + '"><div class="t"><b>' + esc(x[T0]) + '</b>' + (bits.length ? '<small>' + bits.join(' · ') + '</small>' : '') + '</div>' + (C.right && x[C.right] !== '' && x[C.right] != null ? '<span class="amt">' + fmt(F.find((f) => f[0] === C.right), x[C.right]) + '</span>' : '') + (tg ? '<button data-t="' + i + '">' + (on ? 'Undo' : tg.on) + '</button>' : '') + '<button class="x" data-x="' + i + '" aria-label="Remove">✕</button></div>';
+  return '<div class="card item' + (on ? ' done' : '') + (past ? ' past' : '') + '"><div class="t"><b>' + (F[0][2] === 'date' ? fmt(F[0], x[T0]) : esc(x[T0])) + '</b>' + (bits.length ? '<small>' + bits.join(' · ') + '</small>' : '') + '</div>' + (C.right && x[C.right] !== '' && x[C.right] != null ? '<span class="amt">' + fmt(F.find((f) => f[0] === C.right), x[C.right]) + '</span>' : '') + (tg ? '<button data-t="' + i + '">' + (on ? 'Undo' : tg.on) + '</button>' : '') + '<button class="x" data-x="' + i + '" aria-label="Remove">✕</button></div>';
 }
 function render() {
   if (C.sort) s.sort((a, b) => { const k = C.sort.k, A = a[k] == null ? '' : a[k], B = b[k] == null ? '' : b[k]; const r = typeof A === 'number' && typeof B === 'number' ? A - B : String(A).localeCompare(String(B)); return C.sort.desc ? -r : r; });
@@ -107,6 +107,34 @@ function render() {
 }
 $('list').onclick = (e) => { const at = e.target.dataset.at; if (at) { s = s.filter((x) => x.at !== +at); keep(C.key, s); render(); } };
 $('f').onsubmit = (e) => { e.preventDefault(); const v = parseFloat($('v').value); if (isNaN(v)) return; s.push({ at: Date.now(), v, n: C.note ? $('n').value.trim() : '' }); $('v').value = ''; if (C.note) $('n').value = ''; keep(C.key, s); render(); };
+render();`,
+  };
+}
+
+/* Reference: read-only sections of term and detail rows, with a search box. */
+export function ref(c) {
+  return {
+    css: `.sec{padding:12px 16px;margin-top:14px}.sec h2{font:600 19px var(--serif);margin:0 0 4px}.r{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--rule)}.r b{flex:0 0 42%;font-weight:600}.r span{flex:1;color:var(--fg)}.note{font-size:13px;margin-top:14px}`,
+    body: `<h1>${c.title}</h1><div class="mute">${c.sub}</div><input id="q" placeholder="Search" style="margin-top:12px"><div id="list"></div>${c.note ? `<p class="note mute">${c.note}</p>` : ''}`,
+    js: `const C = ${J(c)};
+function render() { const q = $('q').value.trim().toLowerCase();
+  $('list').innerHTML = C.sections.map(([n, rows]) => { const r = rows.filter(([a, b]) => !q || (n + ' ' + a + ' ' + b).toLowerCase().includes(q)); return r.length ? '<div class="card sec"><h2>' + esc(n) + '</h2>' + r.map(([a, b]) => '<div class="r"><b>' + esc(a) + '</b><span>' + esc(b) + '</span></div>').join('') + '</div>' : ''; }).join('') || '<p class="empty">Nothing matches.</p>'; }
+$('q').oninput = render; render();`,
+  };
+}
+
+/* Picker: your own list of options, and a button that picks one at random (not one of the last few). */
+export function picker(c) {
+  return {
+    css: `.big{text-align:center;padding:30px 18px;margin-top:18px;min-height:140px;display:flex;flex-direction:column;justify-content:center}.big b{display:block;font:600 28px/1.25 var(--serif);margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.chips span{display:inline-flex;align-items:center;gap:2px;padding:6px 4px 6px 12px;border-radius:6px;background:var(--card);box-shadow:0 0 0 .5px rgba(35,32,27,.16);font-size:15px}.chips .x{min-height:28px;padding:2px 8px}.add input{min-width:0}`,
+    body: `<h1>${c.title}</h1><div class="mute">${c.sub}</div><div class="card big"><span class="mute" id="k">${c.kicker || 'Tap below'}</span><b id="out"></b></div><button class="primary" id="go" style="width:100%;margin-top:12px">${c.button || 'Pick one'}</button>
+<div class="chips" id="list"></div><form class="add" id="f"><input id="n" placeholder="${c.placeholder || 'Add an option'}"><button>Add</button></form>`,
+    js: `const C = ${J(c)};
+let s = load(C.key, { items: C.items, recent: [] });
+function render() { $('list').innerHTML = s.items.map((x, i) => '<span>' + esc(x) + '<button class="x" data-x="' + i + '" aria-label="Remove">✕</button></span>').join(''); }
+$('go').onclick = () => { if (!s.items.length) return; const pool = s.items.filter((x) => !s.recent.includes(x)); const p = (pool.length ? pool : s.items)[Math.floor(Math.random() * (pool.length || s.items.length))]; s.recent = [p].concat(s.recent).slice(0, Math.min(3, s.items.length - 1)); $('out').textContent = p; $('k').textContent = C.result || 'How about'; keep(C.key, s); };
+$('list').onclick = (e) => { const x = e.target.dataset.x; if (x) { s.items.splice(x, 1); keep(C.key, s); render(); } };
+$('f').onsubmit = (e) => { e.preventDefault(); const n = $('n').value.trim(); if (!n) return; s.items.push(n); $('n').value = ''; keep(C.key, s); render(); };
 render();`,
   };
 }

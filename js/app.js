@@ -3,6 +3,7 @@ import { kv, listByPrefix, uid } from './store.js';
 import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile, buildSrcdoc, SANDBOX } from './runtime.js';
 import { generate, settings, MODELS, friendlyError, checkKey } from './ai.js';
 import { STARTERS, CATEGORIES, BLANK } from './starters.js';
+import { MOMENTS, momentNow, lifeOrder, QUICK, pickApps, collection } from './collections.js';
 import * as backup from './backup.js';
 import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
 
@@ -211,8 +212,8 @@ async function showHome(tab = 'store') {
 }
 
 // The store front: an app of the day, then each shelf as swipeable pages of three rows.
-function storeRow(s, owned) {
-  return `<div class="arow starter" data-key="${s.key}">
+function storeRow(s, owned, cls = 'starter') {
+  return `<div class="arow ${cls}" data-key="${s.key}">
     <button class="tile">${iconHTML(s)}<span class="app-name"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span></button>
     <button class="get" data-get="${s.key}" aria-label="${owned ? 'Open' : 'Get'} ${esc(s.name)}">${owned ? 'Open' : 'Get'}</button>
   </div>`;
@@ -227,12 +228,15 @@ function renderStore(apps) {
   const owned = new Set(apps.map(starterOf).filter(Boolean));
   ownedKeys = owned;
   renderSearch();
-  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-  const f = STARTERS[day % STARTERS.length];
+  const now = new Date();
+  const day = Math.floor((Date.now() - now.getTimezoneOffset() * 6e4) / 864e5);
+  const mk = momentNow(now), m = MOMENTS[mk], mApps = pickApps(m.keys);
+  // App of the day comes from what's useful right now, and changes every day.
+  const f = mApps[day % mApps.length] || STARTERS[day % STARTERS.length];
   const cat = CATEGORIES.find((c) => c.key === f.cat)?.name || '';
   $('#feature').innerHTML = `<div class="feature" data-key="${f.key}" style="--c:${f.color}">
     <div class="feature-copy" role="link" tabindex="0" aria-label="App of the day: ${esc(f.name)}. ${esc(f.blurb)}">
-      <span class="feature-kicker">App of the day</span>
+      <span class="feature-kicker">${esc(m.greet)} · App of the day</span>
       <h2>${esc(f.blurb)}</h2>
     </div>
     <span class="tcard-shot feature-shot"><iframe data-key="${f.key}" tabindex="-1" aria-hidden="true" sandbox="${SANDBOX}"></iframe></span>
@@ -241,12 +245,36 @@ function renderStore(apps) {
   </div>`;
   $('#feature').onclick = storeClick;
   $('#feature').onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.feature-copy')) { e.preventDefault(); storeClick(e); } };
-  $('#starters').innerHTML = CATEGORIES.map((c) => `
+  const rows = (list, cls) => `<div class="rowpages${list.length > 3 ? ' paged' : ''}">${list.map((s) => storeRow(s, owned.has(s.key), cls)).join('')}</div>`;
+  const when = now.toLocaleDateString(undefined, { weekday: 'long' }) + ' ' + m.kicker.toLowerCase();
+  // Right now: the rest of this moment's apps, after the app of the day.
+  const nowList = mApps.filter((s) => s.key !== f.key);
+  // Life moments, the one in season first.
+  const life = lifeOrder(now);
+  const lifeCard = (c, i) => { const list = pickApps(c.keys);
+    return `<a class="life${i === 0 && c.months.includes(now.getMonth()) ? ' season' : ''}" href="#/templates" data-coll="c:${c.key}">
+      <span class="life-fan">${list.slice(0, 3).map((s) => iconHTML(s)).join('')}</span>
+      ${i === 0 && c.months.includes(now.getMonth()) ? '<span class="life-tag">In season</span>' : ''}
+      <b>${esc(c.name)}</b><small>${esc(c.line)}</small><span class="life-n">${list.length} apps</span></a>`; };
+  // The newest arrivals, a different handful each day.
+  const fresh = STARTERS.slice(124), start = (day * 9) % Math.max(1, fresh.length);
+  const newList = fresh.slice(start, start + 9).concat(fresh.slice(0, Math.max(0, start + 9 - fresh.length)));
+  $('#starters').innerHTML = `
+    <div class="sec-head now-head"><div><span class="sec-kicker">${esc(when)}</span><h2>${esc(m.title)}</h2></div><a href="#/templates" data-coll="m:${mk}">See all</a></div>
+    ${rows(nowList, 'pick')}
+    <div class="sec-head"><div><span class="sec-kicker">Collections</span><h2>What’s going on?</h2></div></div>
+    <div class="lifes">${life.map(lifeCard).join('')}</div>
+    <div class="sec-head"><div><span class="sec-kicker">In a hurry</span><h2>Quick tools</h2></div><a href="#/templates" data-cat="tools">See all</a></div>
+    <div class="quick">${pickApps(QUICK).map((s) => `<button class="qt" data-key="${s.key}">${iconHTML(s)}<span>${esc(s.name)}</span></button>`).join('')}</div>
+    <div class="sec-head"><div><span class="sec-kicker">Just in</span><h2>New on the shelf</h2></div></div>
+    ${rows(newList, 'pick')}
+    <div class="every"><span>Every shelf</span></div>
+    ${CATEGORIES.map((c) => `
     <div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/templates" data-cat="${c.key}">See all</a></div>
-    <div class="rowpages${STARTERS.filter((s) => s.cat === c.key).length > 3 ? ' paged' : ''}">${STARTERS.filter((s) => s.cat === c.key).map((s) => storeRow(s, owned.has(s.key))).join('')}</div>`).join('');
+    ${rows(STARTERS.filter((s) => s.cat === c.key), 'starter')}`).join('')}`;
   $('#starters').onclick = (e) => {
-    const a = e.target.closest('a[data-cat]');
-    if (a) { tplCat = a.dataset.cat; return; }
+    const a = e.target.closest('a[data-cat], a[data-coll]');
+    if (a) { tplCat = a.dataset.cat || a.dataset.coll; return; }
     storeClick(e);
   };
   lazyPreviews($('#feature'));
@@ -303,6 +331,9 @@ function lazyPreviews(root) {
 }
 
 let tplCat = 'all';
+// The shelf page lists one shelf, a collection from the Store, or everything.
+document.addEventListener('click', (e) => { if (tplCat.includes(':') && e.target.closest('#tabbar [data-tab=shelf], #allTemplates')) tplCat = 'all'; });
+const tplList = () => collection(tplCat)?.apps || STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat);
 async function showTemplates(key) {
   await leaveEditor();
   $('#home').hidden = true;
@@ -310,7 +341,8 @@ async function showTemplates(key) {
   $('#editor').hidden = true;
   if (key) return showViewer(key);
   document.title = 'The shelf · Afterware';
-  $('#tplCats').innerHTML = [{ key: 'all', name: 'All' }, ...CATEGORIES]
+  const cur = collection(tplCat);
+  $('#tplCats').innerHTML = [...(cur ? [{ key: tplCat, name: cur.name }] : []), { key: 'all', name: 'All' }, ...CATEGORIES]
     .map((c) => `<button class="pill ${c.key === tplCat ? 'on' : ''}" data-cat="${c.key}">${esc(c.name)}</button>`).join('');
   $('#tplCats').onclick = (e) => {
     const b = e.target.closest('[data-cat]');
@@ -318,7 +350,10 @@ async function showTemplates(key) {
     tplCat = b.dataset.cat;
     showTemplates();
   };
-  const list = STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat);
+  const coll = collection(tplCat);
+  $('#tplColl').hidden = !coll;
+  if (coll) $('#tplColl').innerHTML = `<h2>${esc(coll.name)}</h2>${coll.line ? `<p>${esc(coll.line)}</p>` : ''}`;
+  const list = tplList();
   const owned = new Set((await allApps()).map(starterOf).filter(Boolean));
   $('#tplGrid').innerHTML = list.map((s) => storeRow(s, owned.has(s.key)).replace('class="arow starter"', 'class="arow tcard"')).join('');
   $('#tplGrid').onclick = storeClick;
@@ -330,8 +365,7 @@ $('#wishBtn').onclick = () => {
 };
 
 async function showViewer(key) {
-  const list = STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat).some((s) => s.key === key)
-    ? STARTERS.filter((s) => tplCat === 'all' || s.cat === tplCat) : STARTERS;
+  const list = tplList().some((s) => s.key === key) ? tplList() : STARTERS;
   const i = list.findIndex((s) => s.key === key);
   if (i < 0) { location.hash = '#/templates'; return; }
   const s = list[i];
@@ -363,7 +397,10 @@ async function showViewer(key) {
   const f = $('#vFrame');
   f.setAttribute('sandbox', SANDBOX);
   if (f.dataset.key !== s.key) { f.dataset.key = s.key; f.srcdoc = previewDoc(s); }
-  $('#vDots').innerHTML = list.map((x, j) => `<a href="#/templates/${x.key}" class="${j === i ? 'on' : ''}" aria-label="${esc(x.name)}"></a>`).join('');
+  // Up to 9 dots, sliding with the current app; long shelves also say where you are.
+  const d0 = Math.max(0, Math.min(i - 4, list.length - 9));
+  $('#vDots').innerHTML = list.slice(d0, d0 + 9).map((x, j) => `<a href="#/templates/${x.key}" class="${j + d0 === i ? 'on' : ''}" aria-label="${esc(x.name)}"></a>`).join('')
+    + (list.length > 9 ? `<span class="v-count">${i + 1} of ${list.length}</span>` : '');
   const go = (d) => { location.hash = '#/templates/' + list[(i + d + list.length) % list.length].key; };
   $('#vPrev').onclick = () => go(-1);
   $('#vNext').onclick = () => go(1);

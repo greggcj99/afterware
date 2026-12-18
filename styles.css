@@ -255,7 +255,8 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 .v-phone iframe { width: 100%; height: 100%; border: 0; display: block; }
 .v-blurb { text-align: center; margin: 18px 22px 0; font: italic 17px var(--serif); color: var(--ink-2); }
 .v-nav { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 12px 22px calc(var(--sb) + 14px); }
-.v-dots { display: flex; gap: 7px; }
+.v-dots { display: flex; gap: 7px; align-items: center; }
+.v-count { margin-left: 6px; font: 500 12px var(--mono); color: var(--ink-2); white-space: nowrap; }
 .v-dots a { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
 .v-dots a.on { background: var(--ink); transform: scale(1.25); }
 
@@ -784,3 +785,41 @@ dialog#sheet::backdrop { animation: vFade .2s ease-out; }
 /* a little more contrast for the faintest text */
 .f-steps li { color: rgba(35, 32, 27, .55); }
 .finder textarea::placeholder { color: rgba(35, 32, 27, .62); }
+
+/* aw-v43: the Store's default layout. Right now (by the time of day), life-moment
+   collections, quick tools, new arrivals, then every shelf. */
+.sec-head > div { min-width: 0; }
+.sec-kicker { display: block; margin-bottom: 3px; font: 500 11.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tint-ink); }
+.sec-kicker::first-letter { text-transform: uppercase; }
+
+.lifes { display: grid; grid-auto-flow: column; grid-auto-columns: 172px; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 10px 20px 14px; scroll-padding: 0 20px; scrollbar-width: none; }
+.lifes::-webkit-scrollbar { display: none; }
+.life { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 14px 14px 12px; min-height: 186px; border-radius: 8px; scroll-snap-align: start;
+  color: var(--ink); text-decoration: none; background: var(--grain), var(--card); background-size: 180px 180px, auto; box-shadow: var(--lift-up); }
+.life:active { transform: translateY(1px); }
+.life-fan { display: flex; height: 50px; margin-bottom: 10px; }
+.life-fan .appicon { width: 44px; height: 44px; margin-right: -12px; border: 2px solid var(--card); box-sizing: content-box; }
+.life-fan .appicon:nth-child(2) { transform: translateY(5px) rotate(4deg); }
+.life-fan .appicon:nth-child(3) { transform: translateY(-2px) rotate(-3deg); }
+.life b { font: 600 19px/1.15 var(--serif); letter-spacing: -.01em; }
+.life small { font: 400 13.5px/1.3 var(--sans); color: var(--ink-2); }
+.life-n { margin-top: auto; padding-top: 8px; font: 500 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.life-tag { position: absolute; bottom: 11px; right: 12px; padding: 3px 6px; border-radius: 3px; font: 500 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; background: var(--tint-ink); }
+.life.season { box-shadow: 0 0 0 1px var(--tint-ink), 0 10px 24px -14px rgba(60, 40, 20, .4); }
+
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin: 10px 20px 0; padding: 16px 10px 14px; border-radius: 8px;
+  background: var(--grain), var(--card); background-size: 180px 180px, auto; box-shadow: var(--lift-up); }
+.qt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); min-height: 44px; }
+.qt .appicon { width: 52px; height: 52px; }
+.qt span { font: 500 12.5px/1.2 var(--sans); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qt:active .appicon { transform: translateY(1px); }
+
+.every { display: flex; align-items: center; gap: 12px; margin: 40px 20px -12px; font: 500 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.every::before, .every::after { content: ""; flex: 1; height: 0; border-top: 1px solid var(--ink); opacity: .5; }
+
+.tpl-coll { margin: 6px 20px 0; padding: 12px 0 4px; border-top: .5px solid var(--rule); }
+.tpl-coll h2 { margin: 0; font: 600 23px/1.15 var(--serif); letter-spacing: -.01em; }
+.tpl-coll p { margin: 4px 0 0; font: 400 15px/1.4 var(--sans); color: var(--ink-2); }
+.tpl-coll[hidden] { display: none; }

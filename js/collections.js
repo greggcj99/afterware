@@ -8,15 +8,15 @@ export const pickApps = (keys) => keys.map((k) => byKey.get(k)).filter(Boolean);
 // The part of the day, with the apps that tend to be useful then.
 export const MOMENTS = {
   morning: { title: 'For this morning', kicker: 'Morning', greet: 'Good morning',
-    keys: ['didi', 'pills', 'morningstretch', 'glasses', 'supplements', 'routine', 'lunchbox', 'traintimes', 'carpool', 'coffeecups', 'sevenmin', 'weight', 'bp', 'payday'] },
+    keys: ['didi', 'pills', 'morningroutine', 'glasses', 'breakfastideas', 'supplements', 'routine', 'pickup', 'lunchnotes', 'traintimes', 'commutecost', 'coffeecups', 'wordofday', 'weight'] },
   midday: { title: 'For the middle of the day', kicker: 'Afternoon', greet: 'Good afternoon',
-    keys: ['focus', 'eyebreak', 'stretch', 'pantry', 'errands', 'carttotal', 'parkingmeter', 'tipcalc', 'unitprice', 'parked', 'hours', 'grocerybudget', 'timezone', 'packages'] },
+    keys: ['focus', 'eyebreak', 'neckstretches', 'pantry', 'errands', 'carttotal', 'parkingmeter', 'tipcalc', 'storehours', 'hoursofwork', 'timesheet', 'dailylimit', 'timezone', 'packages'] },
   evening: { title: 'For tonight', kicker: 'Evening', greet: 'Good evening',
-    keys: ['dinner', 'mealplan', 'leftovers', 'timers', 'recipes', 'recipescaler', 'eggtimer', 'homework', 'readingmins', 'dinnerq', 'tvshows', 'dogwalks', 'chorechart', 'movienight'] },
+    keys: ['dinner', 'weeknightdinners', 'mealplan', 'leftovers', 'airfryer', 'sheetpan', 'timers', 'kitchenreset', 'homework', 'afterschoolqs', 'moviediary', 'wheretowatch', 'dogwalks', 'dishwasher'] },
   night: { title: 'Before bed', kicker: 'Night', greet: 'Still up',
-    keys: ['sleep', 'whitenoise', 'sleeptips', 'sleepcalc', 'meditation', 'gratitude', 'journal', 'breathe', 'brush', 'screenlight', 'bigclock', 'mood', 'booklog', 'didi'] },
+    keys: ['sleep', 'winddown', 'whitenoise', 'bodyscan', 'caffeinecutoff', 'meditation', 'gratitude', 'smallwins', 'dreams', 'journal', 'breathe', 'scratchpad', 'mood', 'booklog'] },
   weekend: { title: 'For the weekend', kicker: 'Weekend', greet: 'Happy weekend',
-    keys: ['weekendplans', 'daytrips', 'weekendprojects', 'homefix', 'boardgames', 'picnic', 'dayhike', 'places', 'laundry', 'deepclean', 'lawncare', 'garden', 'batchcook', 'datenight'] },
+    keys: ['weekendplans', 'daytrips', 'freethings', 'weekendprojects', 'quicktidy', 'weeklyreset', 'hardwarerun', 'farmersmarket', 'boardgames', 'trailstotry', 'picnic', 'gardenjournal', 'batchcook', 'datenight'] },
 };
 
 export function momentNow(d = new Date()) {
@@ -31,25 +31,29 @@ export function momentNow(d = new Date()) {
 // Life moments: a set of apps for something that's happening in your life.
 export const LIFE = [
   { key: 'holidays', name: 'The holidays', line: 'Gifts, cards, guests and the budget.', months: [10, 11],
-    keys: ['giftbudget', 'gifts', 'advent', 'cardlist', 'secretsanta', 'holidaytips', 'holidaymovies', 'thanksgiving', 'turkey', 'wishlist', 'holidaydecor', 'guestprep', 'thankyous', 'returns'] },
+    keys: ['giftbudget', 'gifts', 'kidwishlists', 'stockingstuffers', 'holidayplans', 'cardlist', 'secretsanta', 'holidaylights', 'holidaymovies', 'thanksgiving', 'cookiemix', 'holidaycrafts', 'teachergifts', 'thankyous'] },
   { key: 'money', name: 'A money reset', line: 'Know where it goes, then make a plan.', months: [0],
-    keys: ['moneyreview', 'monthlybudget', 'budget503020', 'spending', 'subs', 'billnegotiate', 'annualcosts', 'emergencyfund', 'nospend', 'waitlist', 'debtpayoff', 'ccpayoff', 'envelopes100', 'networth'] },
+    keys: ['moneyreview', 'monthlybudget', 'budgetguide', 'spending', 'subs', 'autopay', 'billnegotiate', 'habitcost', 'dailylimit', 'savingsrate', 'debtpayoff', 'studentloans', 'utilization', 'yearendmoney'] },
   { key: 'fit', name: 'Getting fit', line: 'Move more, and see it add up.', months: [0, 3],
-    keys: ['c25k', 'sevenmin', 'workoutplan', 'workout', 'running', 'gymbag', 'steps', 'squat30', 'pushups', 'hrzones', 'calorieneeds', 'macros', 'weight', 'measurements'] },
+    keys: ['c25k', 'beginnerstrength', 'bodyweight', 'warmup', 'workout', 'activeminutes', 'running', 'racepredict', 'gymbag', 'platecalc', 'squat30', 'calorieneeds', 'portions', 'healthyswaps'] },
   { key: 'trip', name: 'Planning a trip', line: 'From packing to splitting the costs.', months: [5, 6],
-    keys: ['trip', 'packing', 'flights', 'hotels', 'traveldocs', 'flightcheck', 'toiletries', 'travelbudget', 'vacationleave', 'roadtrip', 'roadgames', 'phrases', 'currency', 'tripjournal'] },
+    keys: ['trip', 'packing', 'longflight', 'carryon', 'flights', 'hotels', 'traveldocs', 'plugs', 'jetlag', 'travelbudget', 'vacationleave', 'bagweight', 'phrases', 'sights'] },
   { key: 'school', name: 'Back to school', line: 'Supplies, schedules and homework help.', months: [7, 8],
-    keys: ['schoolsupplies', 'schooldates', 'activities', 'homework', 'carpool', 'routine', 'lunchbox', 'readingmins', 'spelling', 'timestables', 'flashcards', 'playdates', 'gpa', 'grade'] },
+    keys: ['schoolsupplies', 'schooldates', 'pickup', 'practice', 'homework', 'permissionslips', 'reportcards', 'afterschoolqs', 'afterschoolsnacks', 'lunchbox', 'lunchnotes', 'readingmins', 'timeschart', 'classparents'] },
   { key: 'baby', name: 'A new baby', line: 'From the hospital bag to first foods.', months: [],
-    keys: ['pregnancy', 'hospitalbag', 'newborn', 'contractions', 'babynames', 'babylog', 'pumping', 'diaperbag', 'napschedule', 'babyproof', 'carseat', 'milestones', 'firstfoods', 'babyshower'] },
+    keys: ['pregnancy', 'birthplan', 'kickcounter', 'hospitalbag', 'newborn', 'babynames', 'babylog', 'bottleamounts', 'diapersizes', 'babycare', 'babyproof', 'carseat', 'firstwords', 'leaveplan'] },
   { key: 'moving', name: 'Moving house', line: 'Boxes, accounts and the new place.', months: [4],
-    keys: ['moving', 'boxes', 'utilityaccounts', 'declutter', 'donatebox', 'roommeasure', 'inventory', 'sqft', 'paintcalc', 'paintcolors', 'pros', 'neighbors', 'sparekeys', 'wifi'] },
+    keys: ['moving', 'addresschange', 'boxes', 'utilityaccounts', 'declutter', 'househunt', 'aptviewing', 'lease', 'willitfit', 'movingcosts', 'roommeasure', 'paintcalc', 'pros', 'neighbors'] },
   { key: 'hosting', name: 'Having people over', line: 'Who’s coming, what to cook, what to play.', months: [],
-    keys: ['guestlist', 'partyplan', 'potluck', 'partyquant', 'pizzacalc', 'winepairing', 'grillguide', 'guestprep', 'wifi', 'icebreakers', 'dinnerq', 'charades', 'boardgames', 'karaoke'] },
+    keys: ['guestlist', 'partyplan', 'dinnerguests', 'potluck', 'partyquant', 'cocktails', 'mocktails', 'grillguide', 'guestprep', 'partyplaylist', 'partygames', 'icebreakers', 'charades', 'gamenightsnacks'] },
   { key: 'pet', name: 'A new pet', line: 'Getting ready, training and care.', months: [],
-    keys: ['newpet', 'puppytraining', 'dogday', 'vet', 'dogwalks', 'petweight', 'petsitter', 'dogage', 'fishtank'] },
+    keys: ['newpet', 'puppytraining', 'dogday', 'vet', 'fleaheartworm', 'dogfoods', 'catplants', 'dogwalks', 'dogparks', 'petgrooming', 'petweight', 'petsitter', 'petnames', 'lostpet'] },
   { key: 'gamenight', name: 'Game night', line: 'Scores, timers and something to play.', months: [],
-    keys: ['boardgames', 'cardrules', 'scores', 'sandtimer', 'charades', 'trivia', 'hangman', 'tictactoe', 'fourinarow', 'darts', 'deck', 'dice', 'bingo', 'wouldyourather'] },
+    keys: ['boardgames', 'gamewinners', 'cardrules', 'scores', 'sandtimer', 'guessword', 'categories', 'trivia', 'pig', 'dicegames', 'fourinarow', 'dotsboxes', 'deck', 'gamenightsnacks'] },
+  { key: 'diy', name: 'Fixing up the house', line: 'Measure twice, buy once.', months: [3, 4],
+    keys: ['homefix', 'toolbox', 'hardwarerun', 'hanging', 'picturehang', 'pilotholes', 'paintcalc', 'paintfinish', 'drywall', 'deckboards', 'contractorquotes', 'stairs', 'maintlog', 'weekendprojects'] },
+  { key: 'calm', name: 'A calmer mind', line: 'Small things for stressful days.', months: [],
+    keys: ['grounding', 'breathe', 'stressrelief', 'worryjournal', 'thoughtrecord', 'smallwins', 'affirmations', 'bodyscan', 'meditation', 'feelings', 'digitaldetox', 'winddown', 'gratitude', 'supportcontacts'] },
 ];
 
 // The in-season moment comes first; the rest keep their order.
@@ -59,7 +63,7 @@ export function lifeOrder(d = new Date()) {
 }
 
 // Small tools people reach for in a hurry.
-export const QUICK = ['tipcalc', 'percent', 'units', 'stopwatch', 'timezone', 'wheel', 'bigsign', 'screenlight'];
+export const QUICK = ['tipcalc', 'percent', 'units', 'stopwatch', 'timezone', 'addingmachine', 'scratchpad', 'yesno'];
 
 // A collection filter for the shelf page: 'c:<key>' for a life moment, 'm:<key>' for a time of day.
 export function collection(id) {

@@ -257,7 +257,7 @@ function renderStore(apps) {
       ${i === 0 && c.months.includes(now.getMonth()) ? '<span class="life-tag">In season</span>' : ''}
       <b>${esc(c.name)}</b><small>${esc(c.line)}</small><span class="life-n">${list.length} apps</span></a>`; };
   // The newest arrivals, a different handful each day.
-  const fresh = STARTERS.slice(248), start = (day * 9) % Math.max(1, fresh.length);
+  const fresh = STARTERS.slice(496), start = (day * 9) % Math.max(1, fresh.length);
   const newList = fresh.slice(start, start + 9).concat(fresh.slice(0, Math.max(0, start + 9 - fresh.length)));
   $('#starters').innerHTML = `
     <div class="sec-head now-head"><div><span class="sec-kicker">${esc(when)}</span><h2>${esc(m.title)}</h2></div><a href="#/templates" data-coll="m:${mk}">See all</a></div>

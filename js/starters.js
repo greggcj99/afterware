@@ -8,6 +8,13 @@ import { shelf8 } from './shelf-8.js';
 import { shelf9 } from './shelf-9.js';
 import { shelf10 } from './shelf-10.js';
 import { shelf11 } from './shelf-11.js';
+import { shelf12 } from './shelf-12.js';
+import { shelf13 } from './shelf-13.js';
+import { shelf14 } from './shelf-14.js';
+import { shelf15 } from './shelf-15.js';
+import { shelf16 } from './shelf-16.js';
+import { shelf17 } from './shelf-17.js';
+import { shelf18 } from './shelf-18.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -400,6 +407,13 @@ export const STARTERS = [
   ...shelf9(doc),
   ...shelf10(doc),
   ...shelf11(doc),
+  ...shelf12(doc),
+  ...shelf13(doc),
+  ...shelf14(doc),
+  ...shelf15(doc),
+  ...shelf16(doc),
+  ...shelf17(doc),
+  ...shelf18(doc),
 ];
 
 // Games and pastimes that started on other shelves now live on Fun and games.

@@ -29,6 +29,36 @@ import { shelf29 } from './shelf-29.js';
 import { shelf30 } from './shelf-30.js';
 import { shelf31 } from './shelf-31.js';
 import { shelf32 } from './shelf-32.js';
+import { shelf33 } from './shelf-33.js';
+import { shelf34 } from './shelf-34.js';
+import { shelf35 } from './shelf-35.js';
+import { shelf36 } from './shelf-36.js';
+import { shelf37 } from './shelf-37.js';
+import { shelf38 } from './shelf-38.js';
+import { shelf39 } from './shelf-39.js';
+import { shelf40 } from './shelf-40.js';
+import { shelf41 } from './shelf-41.js';
+import { shelf42 } from './shelf-42.js';
+import { shelf43 } from './shelf-43.js';
+import { shelf44 } from './shelf-44.js';
+import { shelf45 } from './shelf-45.js';
+import { shelf46 } from './shelf-46.js';
+import { shelf47 } from './shelf-47.js';
+import { shelf48 } from './shelf-48.js';
+import { shelf49 } from './shelf-49.js';
+import { shelf50 } from './shelf-50.js';
+import { shelf51 } from './shelf-51.js';
+import { shelf52 } from './shelf-52.js';
+import { shelf53 } from './shelf-53.js';
+import { shelf54 } from './shelf-54.js';
+import { shelf55 } from './shelf-55.js';
+import { shelf56 } from './shelf-56.js';
+import { shelf57 } from './shelf-57.js';
+import { shelf58 } from './shelf-58.js';
+import { shelf59 } from './shelf-59.js';
+import { shelf60 } from './shelf-60.js';
+import { shelf61 } from './shelf-61.js';
+import { shelf62 } from './shelf-62.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -442,6 +472,36 @@ export const STARTERS = [
   ...shelf30(doc),
   ...shelf31(doc),
   ...shelf32(doc),
+  ...shelf33(doc),
+  ...shelf34(doc),
+  ...shelf35(doc),
+  ...shelf36(doc),
+  ...shelf37(doc),
+  ...shelf38(doc),
+  ...shelf39(doc),
+  ...shelf40(doc),
+  ...shelf41(doc),
+  ...shelf42(doc),
+  ...shelf43(doc),
+  ...shelf44(doc),
+  ...shelf45(doc),
+  ...shelf46(doc),
+  ...shelf47(doc),
+  ...shelf48(doc),
+  ...shelf49(doc),
+  ...shelf50(doc),
+  ...shelf51(doc),
+  ...shelf52(doc),
+  ...shelf53(doc),
+  ...shelf54(doc),
+  ...shelf55(doc),
+  ...shelf56(doc),
+  ...shelf57(doc),
+  ...shelf58(doc),
+  ...shelf59(doc),
+  ...shelf60(doc),
+  ...shelf61(doc),
+  ...shelf62(doc),
 ];
 
 // Games and pastimes that started on other shelves now live on Fun and games.

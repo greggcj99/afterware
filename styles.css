@@ -82,9 +82,7 @@ button { cursor: pointer; }
 /* ---------- home ---------- */
 #home { max-width: 680px; margin: 0 auto; padding: 0 0 calc(var(--sb) + 110px); }
 .nav { display: flex; align-items: flex-start; gap: 8px; padding: calc(var(--st) + 22px) 16px 4px 22px; }
-.nav-titles { flex: 1; min-width: 0; }
 .nav h1 { font: 600 36px/1.1 var(--serif); letter-spacing: -0.01em; margin: 0; }
-.subtitle { margin: 4px 0 0; color: var(--ink-2); font: italic 16px var(--serif); }
 
 .banner { margin: 18px 16px 0; padding: 12px 10px 12px 16px; border-radius: 4px; display: flex; align-items: center; gap: 10px;
   background: #fbf3d9 var(--grain); background-size: 180px 180px; box-shadow: var(--lift); }
@@ -104,23 +102,8 @@ button { cursor: pointer; }
 
 .empty { margin: 26px 22px 0; padding: 0 0 6px; }
 .empty p { margin: 0; color: var(--ink-2); font: italic 17px/1.45 var(--serif); }
-.empty .empty-title { color: var(--ink); font: 600 20px var(--serif); font-style: normal; margin-bottom: 4px; }
 
 /* Lists are ruled lines on the page, not cards. */
-.group-title { margin: 36px 22px 4px; font: 600 13px var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-2); }
-.group { margin: 0 6px 0 22px; border-top: 0.5px solid var(--rule); }
-.cell { width: 100%; background: none; border: 0; border-bottom: 0.5px solid var(--rule); display: flex; align-items: center; gap: 14px; padding: 0 12px 0 0; min-height: 52px; text-align: left; cursor: pointer; color: var(--ink); font-size: 17px; }
-.cell:active { background: var(--field); }
-.cell .row-label { flex: 1; min-width: 0; padding: 11px 0; }
-.cell .row-label b { display: block; font: 600 18px/1.25 var(--serif); }
-.cell .row-label small { display: block; color: var(--ink-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell > .row-label:only-of-type { font-size: 17px; }
-.cell .row-value { color: var(--ink-2); font-size: 15px; }
-.cell .appicon.row-app { width: 32px; height: 32px; border-radius: 8px; }
-.row-icon { width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink-2); flex: none; }
-.row-icon svg { width: 32px; height: 32px; }
-.row-icon svg g { stroke: currentColor; stroke-width: 1.7; }
-.chev { width: 7px; height: 7px; border-right: 1.5px solid var(--ink-3); border-top: 1.5px solid var(--ink-3); transform: rotate(45deg); margin-right: 4px; flex: none; }
 .footnote { margin: 12px 22px 0; color: var(--ink-2); font: italic 14px var(--serif); }
 
 .ask textarea::placeholder { color: var(--ink-2); font-family: var(--serif); font-style: italic; }
@@ -219,8 +202,6 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 #toast.on { opacity: 1; transform: translateX(-50%); }
 
 /* ---------- templates: shelf, gallery, viewer ---------- */
-.group-head { display: flex; align-items: baseline; justify-content: space-between; padding-right: 14px; }
-.group-head .text-btn { text-decoration: none; }
 .shelf { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 22px 18px; scroll-padding: 0 22px; scrollbar-width: none; }
 .shelf::-webkit-scrollbar { display: none; }
 .shelf .tcard { flex: 0 0 158px; scroll-snap-align: start; }
@@ -230,10 +211,6 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
   background: var(--paper); box-shadow: var(--lift-up); }
 .tcard-shot iframe { position: absolute; top: 0; left: 0; width: 390px; height: 600px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .405)); pointer-events: none; background: var(--paper); }
 .tcard:active .tcard-shot { transform: scale(.98); }
-.tcard-meta { display: flex; gap: 9px; align-items: flex-start; }
-.tcard-meta .appicon { width: 26px; height: 26px; border-radius: 7px; margin-top: 1px; }
-.tcard-meta b { display: block; font: 600 16px/1.2 var(--serif); }
-.tcard-meta small { display: block; color: var(--ink-2); font-size: 13px; line-height: 1.3; margin-top: 2px; }
 
 #templates, #viewer { max-width: 680px; margin: 0 auto; }
 .top-title { font: 600 24px var(--serif); margin: 0 0 0 4px; }
@@ -253,7 +230,6 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 .v-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 6px 22px 0; }
 .v-phone { height: 100%; max-height: 640px; aspect-ratio: 390 / 640; max-width: 100%; border-radius: 6px; overflow: hidden; background: var(--paper); box-shadow: var(--lift-up); }
 .v-phone iframe { width: 100%; height: 100%; border: 0; display: block; }
-.v-blurb { text-align: center; margin: 18px 22px 0; font: italic 17px var(--serif); color: var(--ink-2); }
 .v-nav { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 12px 22px calc(var(--sb) + 14px); }
 .v-dots { display: flex; gap: 7px; align-items: center; }
 .v-count { margin-left: 6px; font: 500 12px var(--mono); color: var(--ink-2); white-space: nowrap; }
@@ -264,22 +240,16 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
 /* The code and console are for people who code; they appear in builder mode. */
 #editor:not(.builder) #tabs, #editor:not(.builder) .consolebar, #editor:not(.builder) #console { display: none !important; }
 @media (min-width: 900px) { #editor:not(.builder) .code-pane { display: none !important; } }
-.cell .row-label small { display: inline; color: var(--ink-2); font: italic 14px var(--serif); margin-left: 6px; }
 .wish { display: block; width: calc(100% - 44px); margin: 16px 22px 0; padding: 14px 16px; border-radius: 6px; text-align: left; }
 .wish b { display: block; font: 600 18px var(--serif); }
 .wish span { color: var(--ink-2); font-size: 15px; }
 
 /* ---------- your apps: a list, each with its own Add to Home Screen button ---------- */
 #apps.grid { display: block; padding: 18px 0 0; margin: 0 6px 0 22px; border-top: 0; }
-.app-row { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 0; border-bottom: 0.5px solid var(--rule); }
-.app-row .tile { flex: 1; min-width: 0; flex-direction: row; gap: 14px; align-items: center; text-align: left; }
-.app-row .tile .appicon { width: 56px; height: 56px; }
 .app-name { flex: 1; min-width: 0; }
 .app-name b { display: block; font: 600 18px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-name small { display: block; color: var(--ink-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-row .tile span.app-name { font-size: inherit; }
 .add-home { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 8px 12px; font-size: 14px; font-weight: 600; }
-.app-row.making .appicon { animation: pulse 1.2s ease-in-out infinite; }
 .row-share { width: 38px; height: 38px; flex: none; }
 .row-share svg { margin: 0 !important; }
 
@@ -291,25 +261,18 @@ code.url { display: block; word-break: break-all; font: 12px var(--mono); backgr
    Headlines and sections are centred; only lists read left to right.
    ===================================================================== */
 html, body { font-family: var(--sans); font-size: 16.5px; }
-h1, h2, h3, .wordmark, .top-title, .sheet-head h3, .ident, .app-name b, .tcard-meta b, .v-blurb, .tpl-intro, .tagline {
+h1, h2, h3, .top-title, .sheet-head h3, .ident, .app-name b, .tpl-intro {
   font-family: var(--serif); font-optical-sizing: auto; font-variation-settings: "SOFT" 60, "WONK" 0; }
-.kicker, .sec, .group-title, .asker-label, .foot, #sheetBody label:not(.ghost), #sheetBody h4.sub, .seg button, .chips .pill, .text-btn, .add-home {
+.kicker, .sec, .foot, #sheetBody label:not(.ghost), #sheetBody h4.sub, .seg button, .chips .pill, .text-btn, .add-home {
   font-family: var(--mono); letter-spacing: .02em; }
 
 /* masthead */
 #home { padding-bottom: calc(var(--sb) + 40px); }
-.mast { text-align: center; padding: calc(var(--st) + 14px) 20px 6px; }
-.mast-bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-2); }
-.wordmark { margin: 26px 0 0; font-size: clamp(54px, 17vw, 96px); line-height: .92; font-weight: 560; letter-spacing: -.035em;
-  font-variation-settings: "SOFT" 100, "WONK" 1; }
-.tagline { margin: 12px auto 0; max-width: 20em; font-size: 21px; line-height: 1.3; color: var(--ink-2); font-weight: 380; }
-.tagline em { color: var(--ink); font-style: italic; }
 
 /* the ask: the main thing on the page, so it sits up top, centred, as a card */
 .asker { margin: 30px auto 0; max-width: 560px; padding: 14px 14px 12px; border-radius: 6px; text-align: left;
   background: var(--grain), var(--card); background-size: 180px 180px, auto; box-shadow: var(--lift-up); }
-.asker-label { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-2); margin: 0 0 6px 2px; }
 .asker-row { display: flex; gap: 10px; align-items: flex-end; }
 .asker textarea { flex: 1; min-width: 0; resize: none; border: 0; background: none; outline: none; padding: 4px 2px; min-height: 52px; max-height: 140px;
   font: 400 19px/1.35 var(--serif); font-variation-settings: "SOFT" 60; color: var(--ink);
@@ -330,29 +293,17 @@ h1, h2, h3, .wordmark, .top-title, .sheet-head h3, .ident, .app-name b, .tcard-m
 
 /* your apps: centred cards in two columns */
 #apps.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0 16px; padding: 0; }
-#apps.cards > .app-card { flex: 0 1 calc(50% - 7px); max-width: 190px; min-width: 0; }
-.app-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 20px 12px 14px; border-radius: 6px;
-  background: var(--grain), var(--card); background-size: 180px 180px, auto; box-shadow: var(--lift); min-width: 0; }
-.app-card .tile { display: flex; flex-direction: column; align-items: center; gap: 12px; background: none; border: 0; padding: 0; width: 100%; color: var(--ink); }
-.app-card .tile .appicon { width: 64px; height: 64px; }
-.app-card .app-name b { display: block; font-size: 21px; font-weight: 520; line-height: 1.15; }
-.app-card .app-name small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; color: var(--ink-2); font-size: 13.5px; line-height: 1.35; white-space: normal; }
-.app-card .tile span.app-name { font-size: inherit; white-space: normal; max-width: 100%; }
 .app-actions { display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; padding-top: 12px; border-top: .5px dashed var(--ink-3); }
 .app-actions .row-share { width: 36px; height: 36px; }
 .app-actions .add-home { font-size: 12.5px; padding: 8px 11px; }
-.app-card.making .appicon { animation: pulse 1.2s ease-in-out infinite; }
 .empty { text-align: center; margin: 0 auto; max-width: 22em; padding: 0 22px; }
 .empty p { font: italic 400 18px/1.45 var(--serif); color: var(--ink-2); }
 
 /* shelf */
 .shelf { padding: 4px 22px 20px; }
-.tcard-meta b { font-size: 17px; font-weight: 540; }
 
 /* footer: a colophon, centred */
 .foot { margin: 46px 22px 0; padding-top: 18px; border-top: .5px solid var(--ink-3); text-align: center; color: var(--ink-2); font-size: 12.5px; }
-.foot-links { display: flex; flex-direction: column; justify-content: center; gap: 4px; align-items: center; }
-.foot-links > span[aria-hidden] { display: none; }
 .foot .link { font: inherit; color: var(--ink); padding: 4px 2px; background: none; border: 0; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 4px; cursor: pointer; }
 .foot #backupRowValue { color: var(--ink-2); text-decoration: none; }
 .foot #backupRowValue:not(:empty)::before { content: "· "; }
@@ -367,7 +318,6 @@ h1, h2, h3, .wordmark, .top-title, .sheet-head h3, .ident, .app-name b, .tcard-m
 .wish b { font-family: var(--serif); font-weight: 540; }
 .chips { justify-content: center; flex-wrap: wrap; }
 .chips .pill { font-size: 12.5px; text-transform: uppercase; letter-spacing: .1em; min-height: 34px; }
-.v-blurb { font-size: 19px; font-style: italic; }
 
 /* editor */
 .ident { font-weight: 540; font-size: 20px; }
@@ -388,7 +338,7 @@ h1, h2, h3, .wordmark, .top-title, .sheet-head h3, .ident, .app-name b, .tcard-m
 @media (max-width: 400px) { #identBtn #edIcon { display: none; } }
 #noApps.empty { margin-top: 36px; }
 #noApps.empty p { font-size: 15.5px; }
-.tagline, .empty p, .tpl-intro { text-wrap: balance; }
+.empty p, .tpl-intro { text-wrap: balance; }
 
 /* ===================== Store front (aw-v24) =====================
    Laid out like an app store: big title, a search field, an app of the day,
@@ -559,9 +509,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .arow { position: relative; transition: background-color .12s; }
 .arow:has(.tile:active) { background: rgba(35, 32, 27, .05); }
 .rowpages .arow, #apps .arow, .tpl-grid .arow { margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; }
-.get, .icon, .send, .primary, .text-btn, .chips .pill, .idea, .menu button, .cell { transition: transform .08s ease, background-color .12s; }
+.get, .icon, .send, .primary, .text-btn, .chips .pill, .idea, .menu button { transition: transform .08s ease, background-color .12s; }
 .get:active, .icon:active, .send:active, .primary:active, .text-btn:active, .chips .pill:active { transform: scale(.96); }
-.idea:active, .menu button:active, .cell:active { background: rgba(35, 32, 27, .05); }
+.idea:active, .menu button:active { background: rgba(35, 32, 27, .05); }
 .more-link:active, .sec-head a:active, .foot .link:active { opacity: .6; }
 
 /* empty state sits under its own heading */

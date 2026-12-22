@@ -2,7 +2,7 @@
 import { kv, listByPrefix, uid } from './store.js';
 import { AppHost, parseMeta, runLink, remixLink, unpack, toFile, fromFile, buildSrcdoc, SANDBOX } from './runtime.js';
 import { generate, settings, MODELS, friendlyError, checkKey } from './ai.js';
-import { STARTERS, CATEGORIES, BLANK } from './starters.js';
+import { STARTERS, NEWEST, CATEGORIES, BLANK } from './starters.js';
 import { MOMENTS, momentNow, lifeOrder, QUICK, pickApps, collection } from './collections.js';
 import * as backup from './backup.js';
 import { iconHTML, iconSVG, iconName, ICON_NAMES, ICON_COLORS } from './icons.js';
@@ -211,7 +211,9 @@ async function showHome(tab = 'store') {
   };
 }
 
-// The store front: an app of the day, then each shelf as swipeable pages of three rows.
+// The store front: an app of the day, then the start of each shelf as swipeable pages of
+// three rows. "See all" opens the whole shelf. Drawing every app here made the Store slow.
+const PER_SHELF = 12;
 function storeRow(s, owned, cls = 'starter') {
   return `<div class="arow ${cls}" data-key="${s.key}">
     <button class="tile">${iconHTML(s)}<span class="app-name"><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></span></button>
@@ -257,8 +259,8 @@ function renderStore(apps) {
       ${i === 0 && c.months.includes(now.getMonth()) ? '<span class="life-tag">In season</span>' : ''}
       <b>${esc(c.name)}</b><small>${esc(c.line)}</small><span class="life-n">${list.length} apps</span></a>`; };
   // The newest arrivals, a different handful each day.
-  const fresh = STARTERS.slice(992), start = (day * 9) % Math.max(1, fresh.length);
-  const newList = fresh.slice(start, start + 9).concat(fresh.slice(0, Math.max(0, start + 9 - fresh.length)));
+  const start = (day * 9) % NEWEST.length;
+  const newList = NEWEST.slice(start, start + 9).concat(NEWEST.slice(0, Math.max(0, start + 9 - NEWEST.length)));
   $('#starters').innerHTML = `
     <div class="sec-head now-head"><div><span class="sec-kicker">${esc(when)}</span><h2>${esc(m.title)}</h2></div><a href="#/templates" data-coll="m:${mk}">See all</a></div>
     ${rows(nowList, 'pick')}
@@ -271,7 +273,7 @@ function renderStore(apps) {
     <div class="every"><span>Every shelf</span></div>
     ${CATEGORIES.map((c) => `
     <div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/templates" data-cat="${c.key}">See all</a></div>
-    ${rows(STARTERS.filter((s) => s.cat === c.key), 'starter')}`).join('')}`;
+    ${rows(STARTERS.filter((s) => s.cat === c.key).slice(0, PER_SHELF), 'starter')}`).join('')}`;
   $('#starters').onclick = (e) => {
     const a = e.target.closest('a[data-cat], a[data-coll]');
     if (a) { tplCat = a.dataset.cat || a.dataset.coll; return; }
@@ -1208,15 +1210,15 @@ async function cleanUp() {
   await dedupeStarters();
 }
 
-// Which template an app came from. Older copies weren't tagged, so any app with a
-// template's name that Claude didn't make counts, including remixes and duplicates
-// of it, which look identical on the home screen.
+// Which template an app came from. Untagged apps (older copies, remixes, imports) count
+// only if they are the template itself, name and code. A name alone isn't enough: your
+// own app may share one with something on the shelf.
 const untouched = (a) => (a.versions?.length || 0) <= 1 && !a.prompts?.length && !a.remixedFrom && !a.copyOf;
 function starterOf(a) {
   if (a.copyOf === 'restored') return null; // you put it back on purpose
   if (a.starter) return a.starter;
   if (a.prompts?.length) return null;
-  return STARTERS.find((s) => s.name === a.name)?.key || null;
+  return STARTERS.find((s) => s.name === a.name && s.code === a.code)?.key || null;
 }
 const hasData = (d) => d && typeof d === 'object' && Object.keys(d).length > 0;
 

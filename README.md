@@ -1,70 +1,81 @@
-# Afterware (web prototype)
+# Afterware
 
-*the end of software.* Make small apps for your own phone by describing them to Claude or by writing the code yourself. Then put each one on your Home Screen with its own icon.
+*The end of software.* Any app you can think of, found for you.
 
-This is a static site. It has no build step and no server code.
+**[Open Afterware](https://greggcj99.github.io/afterware/)** (best on a phone)
+
+<p>
+  <img src="docs/images/store.png" width="31%" alt="The Store: a search box that says Find any app, three example searches, and the app of the day.">
+  <img src="docs/images/search.png" width="31%" alt="Searching for “water the plants” shows five matching apps on the shelf, each with a Get button.">
+  <img src="docs/images/your-apps.png" width="31%" alt="Your apps: IOU, Packing List and Leftovers, each with Add to Home and Share buttons.">
+</p>
+
+Afterware is a store of small, personal apps that run in your phone's browser. Search a shelf of 1,984 ready-made apps. If nothing fits, describe what you need and Claude finds you a new one. Each app can go on your Home Screen with its own name and icon.
+
+There is no account and no Afterware server. The whole thing is a static website, and it is still a prototype.
+
+## What you can do
+
+- **Get an app from the shelf.** Every shelf app is free and works without an API key.
+- **Ask for a new app, or a change to one you have.** This needs your own Claude API key. See [Using Claude](#using-claude).
+- **Write one yourself.** Your apps → **Write an app yourself** opens a code editor with a live preview. An app is one HTML file. See [Writing an app](docs/writing-apps.md).
+- **Put it on your Home Screen.** **Add to Home** shows the steps for your phone and browser.
+- **Share it.** A share link holds the whole app. The other person gets the app, never your saved data.
+- **Go back.** Afterware keeps the last 30 versions of each app, under ⋯ → **Updates**.
+
+## Using Claude
+
+1. Create an API key at [platform.claude.com](https://platform.claude.com/).
+2. In Afterware, open **Settings** and paste it under **Claude API key**. Afterware also walks you through this the first time you ask for a new app.
+
+Anthropic bills your account for each request. You can pick the model and effort level in Settings.
+
+## Your data
+
+| What | Where it goes |
+|---|---|
+| Your apps and what you save in them | Stored in this browser. |
+| Your API key | Stored in this browser, and sent only to Anthropic. |
+| What you ask Claude for | Sent to Anthropic. When you ask for a change, that app's code and your recent requests for it go too. What you saved in the app does not. |
+
+Because everything is on your device, **clearing your browser's website data deletes it.** To keep a copy, use **Settings → Back up all**, which saves one file you can keep in Files or iCloud Drive. **Restore** merges that file back in: the newer copy of each app wins, and apps that aren't in the file stay. The file never includes your API key.
+
+Apps on your Home Screen keep their own separate data. To back one up, open it and hold two fingers on the screen.
 
 ## Run it locally
 
+You need any static file server. There is nothing to install or build.
+
 ```sh
-npx http-server -c-1 .     # or any static server
+git clone https://github.com/greggcj99/afterware.git
+cd afterware
+npx http-server -c-1 .
 ```
 
-Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on a phone, so host it somewhere such as GitHub Pages before you try it on an iPhone.
+Then open <http://localhost:8080>. To try it on a phone, host it over HTTPS, because service workers need it. GitHub Pages works.
 
-## What's in it
+## Documentation
 
-| File | Job |
+| Read this | When you want to |
 |---|---|
-| `index.html`, `js/app.js`, `styles.css` | The builder. It uses a paper look (warm stock, dot grid, grain, serif headings, ruled lists), and everything you press is matte card stock or ink, with no glass or blur. It has your apps, templates, a code editor, a live preview, versions, and menus for sharing, files and installing. |
-| `js/ai.js` | Prompt-to-app. It calls the Claude API from the browser using your own key (Settings). The key is kept only in this browser's localStorage. Default model is `claude-opus-5-5` at medium effort. It uses server-side refusal fallbacks. |
-| `js/runtime.js` | Runs apps in a sandboxed iframe, with a localStorage shim saved to IndexedDB, a widget API, share-link packing and app files. |
-| `run.html`, `js/run.js` | The runner and launcher. `run.html#a=<packed app>` *is* the app: you add that page to your Home Screen. Without a hash it is a launcher that imports an app file from the Files app. |
-| `sw.js` | Offline cache for the builder and the runner. |
-| `vendor/anthropic.js` | `@anthropic-ai/sdk` 1.21.0, bundled with esbuild for the browser. It loads only when you generate. |
-| `js/backup.js` | Keeps data safe without an account. It asks for persistent storage, makes whole-builder backup files (apps, versions and data) and per-app backups, and merges restores. |
-| `js/icons.js`, `js/glyphs.js` | App icons. There is no emoji. Each icon is a white line glyph (116 from Lucide, ISC licence) on one of 12 colours with a soft top light. It renders to SVG for the UI and to PNG for `apple-touch-icon` and the per-app manifest, which also gets a `monochrome` icon. |
-| `js/starters.js` | The shelf: every ready-made app, in `STARTERS`, and the latest batch, in `NEWEST`. The first few are written here. |
-| `js/shelf/*.js` | The rest of the shelf, one file per category. To add apps, add a section to the category's file with the new version number, and the Store shows it as new. |
-| `js/engines.js`, `js/kit.js`, `js/kit2.js` | Shared builders the shelf apps are made from: lists, checklists, number logs, references, pickers and calculators. |
-| `js/collections.js` | What the Store features by time of day, life moment and quick tools. |
-
-## How the pieces fit
-
-- **One app = one HTML file.** The first line holds its metadata: `<!-- afterware {"name","icon","color"} -->`. `icon` is a glyph name from `js/glyphs.js`. Older apps that used `emoji` get mapped to a glyph automatically. Claude and the code editor both produce this same file.
-- **Isolation.** Every app runs in `<iframe sandbox>` without `allow-same-origin`. It can't read the builder's storage or your API key. Its `localStorage` is a shim, persisted per app in IndexedDB (`data:<appId>`).
-- **Share links need no server.** The app is deflated and base64url-encoded into the URL hash (about 2 KB for a starter). `run.html#a=…` runs it. `index.html#remix=…` gives the recipient their own editable copy. Saved data is never included.
-- **Widgets (launch path B), parked.** The runtime still accepts `afterware.widget.set({...})` and stores the payload, but the builder doesn't show widgets, and Claude isn't asked to add them, until the native widget app exists (Corbin, 2026-12-16).
-- **Files.** "Save as a file" exports a normal runnable `.afterware.html`, with a `<meta name="afterware">` tag. "Import from Files" in the builder or the runner reads it back.
-
-## Icons and iOS 26
-
-A Home Screen web app can only give iOS one flat image. iOS creates the dark, clear and tinted looks from it, and Apple offers no way to supply them yourself (as of Dec 2026). So icons are designed to survive that conversion:
-- a single bright glyph;
-- an opaque, full-bleed colour (iOS rounds the corners);
-- a nearly even background brightness, so tinting keeps only the glyph bright;
-- no text and no fine detail.
-
-## Keeping data safe (no account)
-
-- Afterware asks the browser for persistent storage, which stops Safari from clearing it automatically.
-- **Settings → Back up everything** saves one `.json` file through the share sheet (Save to Files / iCloud Drive). **Restore**, or "Import an app or backup", merges a backup file: the newer copy of each app wins and nothing local is deleted. Home shows a nudge when there are changes and the last backup is over 7 days old.
-- Home Screen apps keep their own storage. **Hold two fingers on the screen** in any Home Screen app to back up or restore that app. A whole-builder backup can also restore one app's data.
-- Automatic encrypted sync with a recovery code was considered and deferred (Corbin, 2026-12-16).
-
-## Guesses that need a real iPhone
-
-1. Add to Home Screen from `run.html#a=…` keeps the hash, so each icon opens its own app. The page also sets a `data:` manifest with `start_url` set to the full URL, plus a canvas-drawn `apple-touch-icon` `data:` URL.
-2. iOS uses the per-app name and icon above, not the defaults.
-3. An installed web app has its own storage, separate from Safari's. Data you enter in Safari's preview does not carry over to the Home Screen copy. The app itself does carry over, because it is in the URL. The first launch needs a network connection to fetch `run.html`. After that it works offline.
-4. The `localStorage` override inside a sandboxed iframe works in WebKit. It is tested in Chromium only.
-5. Calling the Claude API directly from Safari with the browser-access header works.
-6. `navigator.share` with a `.json` file offers Save to Files, and the two-finger hold reaches the app's frame on iOS.
+| [Writing an app](docs/writing-apps.md) | Write or edit an app's code by hand |
+| [Adding shelf apps](docs/shelf.md) | Add ready-made apps to the Store |
+| [Architecture](docs/architecture.md) | Understand how the code fits together, or change it |
+| [iPhone notes](docs/iphone.md) | Work on icons, Home Screen installs or anything specific to iOS |
+| [Contributing](CONTRIBUTING.md) | Check, version and release a change |
 
 ## Not built yet
 
-- Public share gallery (needs a small server with moderation and reporting)
-- Hosting each app on its own subdomain
-- The native widget app
-- A real code editor (CodeMirror)
-- Multi-file apps
+- A public gallery for sharing apps, which needs a small server with moderation and reporting
+- Finding new apps without your own API key
+- Each app on its own subdomain
+- A native iPhone app for Home Screen widgets
+- A full code editor, and apps made of more than one file
+
+## License
+
+Afterware is under the [MIT License](LICENSE). The bundled icons, fonts and Anthropic SDK keep their own licenses.
+
+## Credits
+
+Icons are from [Lucide](https://lucide.dev) ([license](vendor/LUCIDE-LICENSE)). Type is [Fraunces](fonts/OFL-Fraunces.txt) and [IBM Plex](fonts/OFL-IBM-Plex.txt), both under the SIL Open Font License. New apps come from Claude through [Anthropic's SDK](https://www.npmjs.com/package/@anthropic-ai/sdk).

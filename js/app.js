@@ -528,7 +528,7 @@ $('#importFile').onchange = async (e) => {
 const WELCOME = [
   { t: 'Any app you can think of', p: 'Afterware is a store of small, oddly specific apps, for the things no big app does quite right.', g: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>' },
   { t: 'Found for you', p: 'Search the shelf first. If nothing fits, describe what you need and Claude finds you a new one in about a minute.', g: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>' },
-  { t: 'Yours, on this phone', p: 'No account. Your apps and everything in them stay on this phone. Put them on your Home Screen and back them up to Files.', g: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>' },
+  { t: 'Yours, on this phone', p: 'No account. Your apps and what you save in them are kept on this phone. Put them on your Home Screen and back them up to Files.', g: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>' },
 ];
 function showWelcome() {
   if (localStorage.getItem('aw.welcomed')) return;
@@ -625,7 +625,7 @@ async function showSettings() {
     <div class="set-card set-list">
       <button class="tool" id="sWelcome" type="button"><b>Show the welcome again</b><small>The three cards new visitors see</small></button>
       <button class="tool" id="sBuilder" type="button"><b>${builderMode() ? 'Hide the code' : 'Show the code'}</b><small>For people who like to write or read apps themselves</small></button>
-      <div class="tool"><b>Afterware</b><small>A prototype. No account, no server: your apps and your key stay on this phone. Version <span id="sVer">…</span>.</small></div>
+      <div class="tool"><b>Afterware</b><small>A prototype. No account and no Afterware server. Your apps and your key are kept on this phone. When you ask for a new app or a change, your request, your key and the app’s code go to Anthropic. Version <span id="sVer">…</span>.</small></div>
     </div>
   `;
   caches?.keys?.().then((k) => { const v = k.find((x) => x.startsWith('aw-v')); if (v && $('#sVer')) $('#sVer').textContent = v.slice(3); }).catch(() => {});

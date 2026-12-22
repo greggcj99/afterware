@@ -1,64 +1,10 @@
-import { moreApps } from './more-apps.js';
-import { shelf3 } from './shelf-3.js';
-import { shelf4 } from './shelf-4.js';
-import { shelf5 } from './shelf-5.js';
-import { shelf6 } from './shelf-6.js';
-import { shelf7 } from './shelf-7.js';
-import { shelf8 } from './shelf-8.js';
-import { shelf9 } from './shelf-9.js';
-import { shelf10 } from './shelf-10.js';
-import { shelf11 } from './shelf-11.js';
-import { shelf12 } from './shelf-12.js';
-import { shelf13 } from './shelf-13.js';
-import { shelf14 } from './shelf-14.js';
-import { shelf15 } from './shelf-15.js';
-import { shelf16 } from './shelf-16.js';
-import { shelf17 } from './shelf-17.js';
-import { shelf18 } from './shelf-18.js';
-import { shelf19 } from './shelf-19.js';
-import { shelf20 } from './shelf-20.js';
-import { shelf21 } from './shelf-21.js';
-import { shelf22 } from './shelf-22.js';
-import { shelf23 } from './shelf-23.js';
-import { shelf24 } from './shelf-24.js';
-import { shelf25 } from './shelf-25.js';
-import { shelf26 } from './shelf-26.js';
-import { shelf27 } from './shelf-27.js';
-import { shelf28 } from './shelf-28.js';
-import { shelf29 } from './shelf-29.js';
-import { shelf30 } from './shelf-30.js';
-import { shelf31 } from './shelf-31.js';
-import { shelf32 } from './shelf-32.js';
-import { shelf33 } from './shelf-33.js';
-import { shelf34 } from './shelf-34.js';
-import { shelf35 } from './shelf-35.js';
-import { shelf36 } from './shelf-36.js';
-import { shelf37 } from './shelf-37.js';
-import { shelf38 } from './shelf-38.js';
-import { shelf39 } from './shelf-39.js';
-import { shelf40 } from './shelf-40.js';
-import { shelf41 } from './shelf-41.js';
-import { shelf42 } from './shelf-42.js';
-import { shelf43 } from './shelf-43.js';
-import { shelf44 } from './shelf-44.js';
-import { shelf45 } from './shelf-45.js';
-import { shelf46 } from './shelf-46.js';
-import { shelf47 } from './shelf-47.js';
-import { shelf48 } from './shelf-48.js';
-import { shelf49 } from './shelf-49.js';
-import { shelf50 } from './shelf-50.js';
-import { shelf51 } from './shelf-51.js';
-import { shelf52 } from './shelf-52.js';
-import { shelf53 } from './shelf-53.js';
-import { shelf54 } from './shelf-54.js';
-import { shelf55 } from './shelf-55.js';
-import { shelf56 } from './shelf-56.js';
-import { shelf57 } from './shelf-57.js';
-import { shelf58 } from './shelf-58.js';
-import { shelf59 } from './shelf-59.js';
-import { shelf60 } from './shelf-60.js';
-import { shelf61 } from './shelf-61.js';
-import { shelf62 } from './shelf-62.js';
+import * as home from './shelf/home.js';
+import * as out from './shelf/out.js';
+import * as money from './shelf/money.js';
+import * as people from './shelf/people.js';
+import * as fun from './shelf/fun.js';
+import * as health from './shelf/health.js';
+import * as tools from './shelf/tools.js';
 // Hand-written starter apps. Each is a complete app, exactly what the AI would produce.
 // They are deliberately small, personal tools that no app store sells on their own:
 // the point of Afterware is making the oddly specific thing you actually need.
@@ -431,6 +377,11 @@ f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (!v) r
 reset.onclick = () => { s.done = []; save(); };
 render();`);
 
+// Every section of every category file, oldest first. Search breaks ties by this order.
+const SECTIONS = [home, out, money, people, fun, health, tools].flatMap((shelf) => shelf.sections).sort((a, b) => a.since - b.since);
+const LATEST = SECTIONS.at(-1).since;
+const appsFrom = (sections) => sections.flatMap((s) => s.apps(doc));
+
 const EARLIER = [
   { key: 'lasttime', about: 'Keep a list of the things you only do now and then, like changing the sheets or calling Grandma. Tap Done and it counts the days since. Each item turns red once it\'s past the gap you set.', tags: 'chores cleaning habit habits reminder track tracker when last done routine house', cat: 'home', name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e', blurb: 'When did I last change the sheets?', code: lastTime },
   { key: 'didi', about: 'A short list of the things you second-guess: the door, the stove, your meds. Tick each one off when you\'ve done it. Everything resets at 4 in the morning, so each day starts clean.', tags: 'checklist daily door lock meds medicine pills routine forget forgot stove', cat: 'home', name: 'Daily Checklist', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
@@ -439,81 +390,15 @@ const EARLIER = [
   { key: 'iou', about: 'Running tabs with the people you share costs with. Add what was paid and who owes what. It keeps a total per person and settles up in one tap.', tags: 'money owe owed debt split roommates housemates rent bills friends tab', cat: 'money', name: 'IOU', icon: 'coins', color: '#178a4e', blurb: 'Running tabs with housemates.', code: iou },
   { key: 'gifts', about: 'When someone mentions something they\'d love, save it under their name. Add their birthday and it shows who\'s coming up. Mark ideas as bought so you don\'t double up.', tags: 'presents present birthday christmas holiday ideas wishlist', cat: 'people', name: 'Gift Ideas', icon: 'gift', color: '#d93f4c', blurb: 'Save it when they mention it.', code: gifts },
   { key: 'dinner', about: 'Your list of go-to meals, picked for you when nobody can decide. Rule out what you had recently and roll again until something sounds right.', tags: 'meals meal food random decide cooking cook recipes eat', cat: 'people', name: 'Dinner Picker', icon: 'dice-5', color: '#e4532c', blurb: 'Your go-tos, picked for you.', code: dinner },
-  { key: 'scores', about: 'Keep score for game night, round by round. Add the players, enter each round\'s points, and the running totals and leader stay at the top.', tags: 'games game cards board points score tally keep', cat: 'people', name: 'Score Keeper', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
+  { key: 'scores', about: 'Keep score for game night, round by round. Add the players, enter each round\'s points, and the running totals and leader stay at the top.', tags: 'games game cards board points score tally keep', cat: 'fun', name: 'Score Keeper', icon: 'trophy', color: '#a63fc9', blurb: 'Game night, round by round.', code: scores },
   { key: 'packing', about: 'One packing list you reuse for every trip. Tick items off as they go in the bag, then reset it for next time. Anything you add stays on the list.', tags: 'travel trip list luggage suitcase vacation holiday checklist', cat: 'out', name: 'Packing List', icon: 'shirt', color: '#0e7490', blurb: 'Your list, reused every trip.', code: packing },
-  ...moreApps(doc),
-  ...shelf3(doc),
-  ...shelf4(doc),
-  ...shelf5(doc),
-  ...shelf6(doc),
-  ...shelf7(doc),
-  ...shelf8(doc),
-  ...shelf9(doc),
-  ...shelf10(doc),
-  ...shelf11(doc),
-  ...shelf12(doc),
-  ...shelf13(doc),
-  ...shelf14(doc),
-  ...shelf15(doc),
-  ...shelf16(doc),
-  ...shelf17(doc),
-  ...shelf18(doc),
-  ...shelf19(doc),
-  ...shelf20(doc),
-  ...shelf21(doc),
-  ...shelf22(doc),
-  ...shelf23(doc),
-  ...shelf24(doc),
-  ...shelf25(doc),
-  ...shelf26(doc),
-  ...shelf27(doc),
-  ...shelf28(doc),
-  ...shelf29(doc),
-  ...shelf30(doc),
-  ...shelf31(doc),
-  ...shelf32(doc),
+  ...appsFrom(SECTIONS.filter((s) => s.since < LATEST)),
 ];
 
-// The latest batch, shown as "New on the shelf". When adding a batch, move these up into
-// EARLIER and list the new files here.
-export const NEWEST = [
-  ...shelf33(doc),
-  ...shelf34(doc),
-  ...shelf35(doc),
-  ...shelf36(doc),
-  ...shelf37(doc),
-  ...shelf38(doc),
-  ...shelf39(doc),
-  ...shelf40(doc),
-  ...shelf41(doc),
-  ...shelf42(doc),
-  ...shelf43(doc),
-  ...shelf44(doc),
-  ...shelf45(doc),
-  ...shelf46(doc),
-  ...shelf47(doc),
-  ...shelf48(doc),
-  ...shelf49(doc),
-  ...shelf50(doc),
-  ...shelf51(doc),
-  ...shelf52(doc),
-  ...shelf53(doc),
-  ...shelf54(doc),
-  ...shelf55(doc),
-  ...shelf56(doc),
-  ...shelf57(doc),
-  ...shelf58(doc),
-  ...shelf59(doc),
-  ...shelf60(doc),
-  ...shelf61(doc),
-  ...shelf62(doc),
-];
+// The apps that arrived in the latest version, shown as "New on the shelf".
+export const NEWEST = appsFrom(SECTIONS.filter((s) => s.since === LATEST));
 
 export const STARTERS = [...EARLIER, ...NEWEST];
-
-// Games and pastimes that started on other shelves now live on Fun and games.
-const FUN = ['scores', 'dice', 'coin', 'teams', 'golf', 'movies', 'booklog'];
-STARTERS.forEach((s) => { if (FUN.includes(s.key)) s.cat = 'fun'; });
 
 export const CATEGORIES = [
   { key: 'home', name: 'Around the house' },

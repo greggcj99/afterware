@@ -72,6 +72,10 @@ Then open <http://localhost:8080>. To try it on a phone, host it over HTTPS, bec
 - A native iPhone app for Home Screen widgets
 - A full code editor, and apps made of more than one file
 
+## License
+
+Afterware is under the [MIT License](LICENSE). The bundled icons, fonts and Anthropic SDK keep their own licenses.
+
 ## Credits
 
-Icons are from [Lucide](https://lucide.dev) ([licence](vendor/LUCIDE-LICENSE)). Type is [Fraunces](fonts/OFL-Fraunces.txt) and [IBM Plex](fonts/OFL-IBM-Plex.txt), both under the SIL Open Font License. New apps come from Claude through [Anthropic's SDK](https://www.npmjs.com/package/@anthropic-ai/sdk).
+Icons are from [Lucide](https://lucide.dev) ([license](vendor/LUCIDE-LICENSE)). Type is [Fraunces](fonts/OFL-Fraunces.txt) and [IBM Plex](fonts/OFL-IBM-Plex.txt), both under the SIL Open Font License. New apps come from Claude through [Anthropic's SDK](https://www.npmjs.com/package/@anthropic-ai/sdk).

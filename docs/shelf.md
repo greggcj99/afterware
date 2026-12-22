@@ -19,7 +19,7 @@ Add a section to the end of the category's file. The number is the Afterware ver
 ```js
 /* ---------- Pantry ---------- */
 
-add(49, (doc) => {
+add(50, (doc) => {
   const t = kit(doc, 'home');
 
   t.L('spicejars', 'Spice Jars', 'utensils', Z.am, 'Paprika: opened in March.', 'What’s in the spice rack, and when you opened it.',
@@ -29,7 +29,7 @@ add(49, (doc) => {
 });
 ```
 
-Then set `VERSION` in `sw.js` to the same number, here `aw-v49`. "New on the shelf" always shows the sections with the highest number, so the new apps appear there and the previous batch leaves it.
+Then set `VERSION` in `sw.js` to the same number, here `aw-v50`. "New on the shelf" always shows the sections with the highest number, so the new apps appear there and the previous batch leaves it.
 
 ## Pick a builder
 

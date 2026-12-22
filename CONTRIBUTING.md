@@ -48,7 +48,7 @@ It doesn't open the apps, so try new ones yourself.
 
 GitHub Pages serves `main`, so merging a pull request publishes it.
 
-1. Raise `VERSION` in [`sw.js`](sw.js), for example from `aw-v48` to `aw-v49`. Do this for any change to the site's files, so phones fetch them all together.
+1. Raise `VERSION` in [`sw.js`](sw.js), for example from `aw-v49` to `aw-v50`. Do this for any change to the site's files, so phones fetch them all together.
 2. If you added a file that the site loads, add it to `SHELL` in `sw.js`. Otherwise it may be missing offline.
 3. If the number of shelf apps changed, update it in the [README](README.md).
 4. Merge, then load the site twice. **Settings → About** shows the version you are on.

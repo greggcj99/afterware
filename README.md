@@ -24,7 +24,9 @@ Open http://localhost:8080. Service workers and Add to Home Screen need HTTPS on
 | `vendor/anthropic.js` | `@anthropic-ai/sdk` 1.21.0, bundled with esbuild for the browser. It loads only when you generate. |
 | `js/backup.js` | Keeps data safe without an account. It asks for persistent storage, makes whole-builder backup files (apps, versions and data) and per-app backups, and merges restores. |
 | `js/icons.js`, `js/glyphs.js` | App icons. There is no emoji. Each icon is a white line glyph (116 from Lucide, ISC licence) on one of 12 colours with a soft top light. It renders to SVG for the UI and to PNG for `apple-touch-icon` and the per-app manifest, which also gets a `monochrome` icon. |
-| `js/starters.js` | Nine hand-written starter apps (Water, Tip Split, Today, Habits, Countdown, Focus, Spending, Tally, Notes). |
+| `js/starters.js` | The shelf: every ready-made app, in `STARTERS`, and the latest batch, in `NEWEST`. The first few are written here; the rest come from `js/more-apps.js` and the `js/shelf-*.js` files. A new shelf file also has to be listed in `sw.js`. |
+| `js/engines.js`, `js/kit.js`, `js/kit2.js` | Shared builders the shelf apps are made from: lists, checklists, number logs, references, pickers and calculators. |
+| `js/collections.js` | What the Store features by time of day, life moment and quick tools. |
 
 ## How the pieces fit
 

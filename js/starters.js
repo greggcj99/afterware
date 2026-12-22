@@ -431,7 +431,7 @@ f.onsubmit = (e) => { e.preventDefault(); const v = what.value.trim(); if (!v) r
 reset.onclick = () => { s.done = []; save(); };
 render();`);
 
-export const STARTERS = [
+const EARLIER = [
   { key: 'lasttime', about: 'Keep a list of the things you only do now and then, like changing the sheets or calling Grandma. Tap Done and it counts the days since. Each item turns red once it\'s past the gap you set.', tags: 'chores cleaning habit habits reminder track tracker when last done routine house', cat: 'home', name: 'Last Time', icon: 'calendar-check', color: '#0f8a7e', blurb: 'When did I last change the sheets?', code: lastTime },
   { key: 'didi', about: 'A short list of the things you second-guess: the door, the stove, your meds. Tick each one off when you\'ve done it. Everything resets at 4 in the morning, so each day starts clean.', tags: 'checklist daily door lock meds medicine pills routine forget forgot stove', cat: 'home', name: 'Daily Checklist', icon: 'lock', color: '#6550e8', blurb: 'Did I lock the door? Take my meds?', code: didI },
   { key: 'leftovers', about: 'Add what goes in the fridge and how long it keeps. Each item counts down its days left and floats to the top as it gets close, so nothing gets forgotten at the back.', tags: 'fridge food expiry expire kitchen spoil meal', cat: 'home', name: 'Leftovers', icon: 'utensils', color: '#b45309', blurb: 'Is that curry still good?', code: leftovers },
@@ -472,6 +472,11 @@ export const STARTERS = [
   ...shelf30(doc),
   ...shelf31(doc),
   ...shelf32(doc),
+];
+
+// The latest batch, shown as "New on the shelf". When adding a batch, move these up into
+// EARLIER and list the new files here.
+export const NEWEST = [
   ...shelf33(doc),
   ...shelf34(doc),
   ...shelf35(doc),
@@ -503,6 +508,8 @@ export const STARTERS = [
   ...shelf61(doc),
   ...shelf62(doc),
 ];
+
+export const STARTERS = [...EARLIER, ...NEWEST];
 
 // Games and pastimes that started on other shelves now live on Fun and games.
 const FUN = ['scores', 'dice', 'coin', 'teams', 'golf', 'movies', 'booklog'];

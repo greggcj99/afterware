@@ -1,7 +1,19 @@
 // Shared pieces for the later shelf files: the shelf-file adder, and the calculator kit
 // (fields that remember their values, with a go() that runs on every change).
-import { H } from './more-apps.js';
 import { money, fieldCss, result, sel } from './engines.js';
+
+// Shared helpers, prepended to every app's script.
+export const H = `const $ = (id) => document.getElementById(id);
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
+const keep = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toDate = (x) => (typeof x === 'string' && /^\\d{4}-\\d\\d-\\d\\d$/.test(x) ? new Date(x + 'T00:00') : new Date(x));
+const dayKey = (x = new Date()) => { const d = toDate(x); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const daysBetween = (a, b) => Math.round((toDate(dayKey(b)) - toDate(dayKey(a))) / 864e5);
+const dd = (n) => n + (n === 1 ? ' day' : ' days');
+const short = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+`;
 
 export const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
